@@ -10,19 +10,27 @@
     unlockedLevel: 1,
     completedLevels: {
       1: false,
-      2: false
+      2: false,
+      3: false,
+      4: false
     },
     highScores: {
       1: 0,
-      2: 0
+      2: 0,
+      3: 0,
+      4: 0
     },
     stars: {
       1: 0,
-      2: 0
+      2: 0,
+      3: 0,
+      4: 0
     },
     bestTimes: {
       1: null,
-      2: null
+      2: null,
+      3: null,
+      4: null
     },
     settings: {
       musicEnabled: true,
@@ -44,7 +52,7 @@
       const parsed = JSON.parse(raw);
       const base = cloneDefaults();
       return {
-        unlockedLevel: Math.max(1, Math.min(2, Number(parsed.unlockedLevel) || 1)),
+        unlockedLevel: Math.max(1, Math.min(4, Number(parsed.unlockedLevel) || 1)),
         completedLevels: { ...base.completedLevels, ...(parsed.completedLevels || {}) },
         highScores: { ...base.highScores, ...(parsed.highScores || {}) },
         stars: { ...base.stars, ...(parsed.stars || {}) },
@@ -67,9 +75,7 @@
   function recordLevelResult(levelId, score, stars, elapsedSeconds) {
     const data = load();
     data.completedLevels[levelId] = true;
-    if (levelId === 1 && data.unlockedLevel < 2) {
-      data.unlockedLevel = 2;
-    }
+    if (levelId < 4 && data.unlockedLevel < levelId + 1) data.unlockedLevel = levelId + 1;
     if (score > (data.highScores[levelId] || 0)) {
       data.highScores[levelId] = score;
     }

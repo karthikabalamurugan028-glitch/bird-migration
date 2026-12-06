@@ -360,6 +360,14 @@ html, body {
   background: linear-gradient(135deg, #35588a 0%, #c86d63 60%, #f0a856 100%);
 }
 
+.thumb-l3 {
+  background: linear-gradient(135deg, #2f8fa6 0%, #71cbb8 58%, #e8df9b 100%);
+}
+
+.thumb-l4 {
+  background: linear-gradient(135deg, #314a70 0%, #89b7ce 56%, #f0e9d8 100%);
+}
+
 .level-tag {
   font-size: 0.68rem;
   font-weight: 800;

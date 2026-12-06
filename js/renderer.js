@@ -134,7 +134,7 @@
       // 1. Background landscape
       this._drawEnvironment(ctx, level.theme, time);
 
-      // 2. Wind Zones (Level 2)
+      // 2. Wind Zones (Levels 2-4)
       if (level.windZones && level.windZones.length > 0) {
         this._drawWindZones(ctx, level.windZones, time);
       }

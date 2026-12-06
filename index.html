@@ -79,7 +79,7 @@
         <button id="btn-tutorial-dismiss" class="tutorial-dismiss" title="Hide tips">Got it</button>
       </div>
 
-      <!-- Wind / Weather Alert Toast for Level 2 -->
+      <!-- Wind / Weather Alert Toast for Levels 2-4 -->
       <div id="weather-toast" class="weather-toast hidden" role="status">
         <span class="weather-icon">🌬️</span>
         <span id="weather-toast-text">Crosswind shifting Southeast!</span>
@@ -91,7 +91,7 @@
          ========================================================= -->
     <section id="screen-menu" class="screen-overlay active" aria-label="Main Menu">
       <div class="menu-card glass-panel">
-        <div class="game-badge">NATURE G0485 CORE · 2D MIGRATION ADVENTURE</div>
+        <div class="game-badge">NATURE G0485 CORE · 4-LEVEL MIGRATION ADVENTURE</div>
         <h1 class="game-title">BIRD MIGRATION</h1>
         <p class="game-subtitle">Guide your flock across sunlit valleys, shifting winds, and storm fronts to reach the sanctuary.</p>
 
@@ -159,6 +159,42 @@
               <p id="level-2-lock-note" class="lock-note hidden">Complete Level 1 to unlock!</p>
             </div>
           </article>
+
+          <!-- Level 3 Card -->
+          <article class="level-card" id="card-level-3">
+            <div class="level-thumb thumb-l3">
+              <span class="level-tag">WIND CHALLENGE · MODERATE</span>
+              <div class="level-stars" id="stars-level-3">☆☆☆</div>
+            </div>
+            <div class="level-body">
+              <h3>Level 3: Coastal Headwinds</h3>
+              <p>Navigate coastal gusts, sea stacks, and a moving squall along two safe routes.</p>
+              <div class="level-meta">
+                <span>Best Score: <strong id="best-score-3">0</strong></span>
+                <span>Best Time: <strong id="best-time-3">--:--</strong></span>
+              </div>
+              <button id="btn-play-level-3" class="btn btn-primary btn-block">Fly Level 3</button>
+              <p id="level-3-lock-note" class="lock-note hidden">Complete Level 2 to unlock!</p>
+            </div>
+          </article>
+
+          <!-- Level 4 Card -->
+          <article class="level-card" id="card-level-4">
+            <div class="level-thumb thumb-l4">
+              <span class="level-tag">FINAL CHALLENGE · HARD</span>
+              <div class="level-stars" id="stars-level-4">☆☆☆</div>
+            </div>
+            <div class="level-body">
+              <h3>Level 4: Arctic Passage</h3>
+              <p>Survive moving blizzards, polar winds, and a vortex on the final migration.</p>
+              <div class="level-meta">
+                <span>Best Score: <strong id="best-score-4">0</strong></span>
+                <span>Best Time: <strong id="best-time-4">--:--</strong></span>
+              </div>
+              <button id="btn-play-level-4" class="btn btn-primary btn-block">Fly Level 4</button>
+              <p id="level-4-lock-note" class="lock-note hidden">Complete Level 3 to unlock!</p>
+            </div>
+          </article>
         </div>
 
         <div class="modal-footer">
@@ -199,7 +235,7 @@
           <div class="howto-step">
             <div class="howto-icon">🌬️</div>
             <h4>4. Adapt to Wind &amp; Routes</h4>
-            <p>In Level 2, crosswinds shift and storms move along patterns. Choose safe passages and reach the Sanctuary Nest!</p>
+            <p>Crosswinds shift and storms move along patterns. Choose safe passages and reach the Sanctuary Nest!</p>
           </div>
         </div>
 
@@ -391,13 +427,13 @@
     </section>
 
     <!-- =========================================================
-         9. FINAL VICTORY SCREEN (After Level 2)
+         9. FINAL VICTORY SCREEN (After Level 4)
          ========================================================= -->
     <section id="screen-victory" class="screen-overlay hidden" aria-label="Final Victory">
       <div class="modal-card glass-panel result-card victory-glow">
         <span class="eyebrow success-text">MIGRATION COMPLETE</span>
         <h2>Grand Sanctuary Victory!</h2>
-        <p class="result-sub">You successfully guided the flock through both safe valleys and treacherous hazard patterns!</p>
+        <p class="result-sub">You successfully guided the flock through four challenging migration routes!</p>
         <div id="victory-stars" class="result-stars">★★★</div>
         <div id="victory-rating" class="rating-pill">Performance Rating: Master Navigator</div>
 

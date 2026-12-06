@@ -15,10 +15,15 @@
       this.sfxVolume = 0.80;
 
       this.musicGain = null;
+      this.bgmGain = null;
       this.sfxGain = null;
       this.windFilter = null;
       this.ambienceTimer = null;
       this.lastWarningAt = 0;
+      this.bgmTimer = null;
+      this.bgmStep = 0;
+      this.bgmNextTime = 0;
+      this.musicPlaying = false;
     }
 
     applySettings(settings) {
@@ -29,7 +34,7 @@
 
       if (this.ctx && this.musicGain && this.sfxGain) {
         const now = this.ctx.currentTime;
-        this.musicGain.gain.setTargetAtTime(this.musicEnabled ? this.musicVolume * 0.35 : 0, now, 0.08);
+        this.musicGain.gain.setTargetAtTime(this.musicEnabled && this.musicPlaying ? this.musicVolume * 0.35 : 0, now, 0.08);
         this.sfxGain.gain.setTargetAtTime(this.sfxEnabled ? this.sfxVolume * 0.55 : 0, now, 0.05);
       }
     }
@@ -37,15 +42,21 @@
     unlock() {
       if (!this.initialized) {
         const AudioCtx = global.AudioContext || global.webkitAudioContext;
-        if (!AudioCtx) return;
+        if (!AudioCtx) {
+          console.error('Bird Migration audio is unavailable: this browser does not support the Web Audio API.');
+          return false;
+        }
         this.ctx = new AudioCtx();
 
         this.musicGain = this.ctx.createGain();
+        this.bgmGain = this.ctx.createGain();
         this.sfxGain = this.ctx.createGain();
 
-        this.musicGain.gain.value = this.musicEnabled ? this.musicVolume * 0.35 : 0;
+        this.musicGain.gain.value = this.musicEnabled && this.musicPlaying ? this.musicVolume * 0.35 : 0;
+        this.bgmGain.gain.value = 0.55;
         this.sfxGain.gain.value = this.sfxEnabled ? this.sfxVolume * 0.55 : 0;
 
+        this.bgmGain.connect(this.musicGain);
         this.musicGain.connect(this.ctx.destination);
         this.sfxGain.connect(this.ctx.destination);
 
@@ -54,8 +65,96 @@
       }
 
       if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
+        this.ctx.resume().catch(error => {
+          console.error('Bird Migration could not resume its audio context:', error);
+        });
       }
+      return !!this.ctx;
+    }
+
+    startMusic() {
+      if (!this.initialized || !this.ctx) {
+        console.error('Bird Migration background music could not start because audio was not initialized by a user interaction.');
+        return false;
+      }
+
+      this.musicPlaying = true;
+      this.musicGain.gain.setTargetAtTime(this.musicEnabled ? this.musicVolume * 0.35 : 0, this.ctx.currentTime, 0.08);
+      if (this.bgmTimer) return true;
+
+      this.bgmNextTime = this.ctx.currentTime + 0.08;
+      this._scheduleBgm();
+      this.bgmTimer = global.setInterval(() => this._scheduleBgm(), 25);
+      return true;
+    }
+
+    pauseMusic() {
+      this.musicPlaying = false;
+      if (this.bgmTimer) {
+        global.clearInterval(this.bgmTimer);
+        this.bgmTimer = null;
+      }
+      if (this.ctx && this.musicGain) {
+        this.musicGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.035);
+      }
+      this.bgmNextTime = 0;
+    }
+
+    stopMusic() {
+      this.pauseMusic();
+      this.bgmStep = 0;
+    }
+
+    _scheduleBgm() {
+      if (!this.ctx || !this.musicPlaying || this.ctx.state !== 'running') return;
+
+      const beatDuration = 60 / 88;
+      const scheduleUntil = this.ctx.currentTime + 0.12;
+      while (this.bgmNextTime < scheduleUntil) {
+        this._playBgmStep(this.bgmNextTime, this.bgmStep % 16);
+        this.bgmNextTime += beatDuration;
+        this.bgmStep++;
+      }
+    }
+
+    _playBgmStep(when, step) {
+      const chords = [
+        { bass: 130.81, notes: [261.63, 329.63, 392.00] },
+        { bass: 110.00, notes: [220.00, 261.63, 329.63] },
+        { bass: 87.31, notes: [174.61, 220.00, 261.63] },
+        { bass: 98.00, notes: [196.00, 246.94, 293.66] }
+      ];
+      const melody = [392.00, 329.63, 293.66, 329.63, 523.25, 440.00, 392.00, null,
+        440.00, 392.00, 329.63, 293.66, 392.00, 329.63, 293.66, 261.63];
+      const chord = chords[Math.floor(step / 4)];
+
+      if (step % 4 === 0) {
+        this._playBgmTone(chord.bass, when, 1.8, 0.08, 'sine');
+        chord.notes.forEach((freq, index) => {
+          this._playBgmTone(freq, when, 2.45, index === 0 ? 0.027 : 0.021, 'sine');
+        });
+      }
+
+      const melodyNote = melody[step];
+      if (melodyNote) {
+        this._playBgmTone(melodyNote, when, 0.48, 0.045, 'triangle');
+        this._playBgmTone(melodyNote * 2, when, 0.32, 0.009, 'sine');
+      }
+    }
+
+    _playBgmTone(frequency, when, duration, volume, type) {
+      const oscillator = this.ctx.createOscillator();
+      const envelope = this.ctx.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, when);
+      envelope.gain.setValueAtTime(0.0001, when);
+      envelope.gain.linearRampToValueAtTime(volume, when + Math.min(0.16, duration * 0.25));
+      envelope.gain.setValueAtTime(volume, when + duration * 0.65);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+      oscillator.connect(envelope);
+      envelope.connect(this.bgmGain);
+      oscillator.start(when);
+      oscillator.stop(when + duration + 0.02);
     }
 
     _startAmbience() {
@@ -95,7 +194,7 @@
       const pentatonic = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
       let step = 0;
       this.ambienceTimer = global.setInterval(() => {
-        if (!this.ctx || !this.musicEnabled || this.ctx.state !== 'running') return;
+        if (!this.ctx || !this.musicEnabled || !this.musicPlaying || this.ctx.state !== 'running') return;
         step++;
         if (step % 2 === 0) {
           const note = pentatonic[(step + Math.floor(Math.random() * 3)) % pentatonic.length];

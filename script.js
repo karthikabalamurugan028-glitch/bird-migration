@@ -46,7 +46,7 @@
   }
 
   function updateSoundButtons() {
-    const enabled = state.settings.musicEnabled || state.settings.sfxEnabled;
+    const enabled = state.settings.musicEnabled;
     $('menu-sound-label').textContent = enabled ? 'ON' : 'OFF';
     $('icon-sound-on').classList.toggle('hidden', !enabled);
     $('icon-sound-off').classList.toggle('hidden', enabled);
@@ -101,6 +101,7 @@
 
   function beginLevel(levelId) {
     unlockAudio();
+    SoundEngine.startMusic();
     state.levelId = Math.max(1, Math.min(4, Number(levelId) || 1));
     state.level = LevelManager.createLevelInstance(state.levelId);
     state.flock = new FlockSystem.BirdFlock(state.level.start.x, state.level.start.y, state.level.start.angle);
@@ -120,12 +121,14 @@
   function pauseGame() {
     if (state.screen !== 'gameplay') return;
     state.running = false;
+    SoundEngine.pauseMusic();
     showScreen('pause');
   }
 
   function resumeGame() {
     if (!state.flock) return;
     state.running = true;
+    SoundEngine.startMusic();
     showScreen('gameplay');
     state.lastFrame = performance.now();
   }
@@ -156,6 +159,7 @@
     SoundEngine.playVictory();
 
     if (state.levelId === 4) {
+      SoundEngine.stopMusic();
       $('victory-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
       $('victory-score').textContent = String(state.score);
       $('victory-success').textContent = Math.round((birds / FlockSystem.TOTAL_BIRDS) * 100) + '%';
@@ -170,6 +174,7 @@
   function finishGameOver() {
     if (!state.running) return;
     state.running = false;
+    SoundEngine.stopMusic();
     const pct = Math.round(state.flock.getProgressRatio(state.level.start, state.level.sanctuary) * 100);
     $('gameover-progress').textContent = pct + '%';
     $('gameover-time').textContent = formatTime(state.elapsed);
@@ -204,6 +209,7 @@
   function leaveToMenu() {
     state.running = false;
     state.flock = null;
+    SoundEngine.stopMusic();
     showScreen('menu');
   }
 
@@ -236,8 +242,7 @@
     $('btn-credits').addEventListener('click', () => showScreen('credits'));
     $('btn-menu-sound').addEventListener('click', () => {
       state.settings = GameStorage.updateSettings({
-        musicEnabled: !(state.settings.musicEnabled || state.settings.sfxEnabled),
-        sfxEnabled: !(state.settings.musicEnabled || state.settings.sfxEnabled)
+        musicEnabled: !state.settings.musicEnabled
       }).settings;
       SoundEngine.applySettings(state.settings);
       updateSoundButtons();
@@ -277,8 +282,7 @@
     $('btn-hud-clear').addEventListener('click', () => state.flock && state.flock.clearWaypoints());
     $('btn-hud-sound').addEventListener('click', () => {
       state.settings = GameStorage.updateSettings({
-        musicEnabled: !(state.settings.musicEnabled || state.settings.sfxEnabled),
-        sfxEnabled: !(state.settings.musicEnabled || state.settings.sfxEnabled)
+        musicEnabled: !state.settings.musicEnabled
       }).settings;
       SoundEngine.applySettings(state.settings);
       updateSoundButtons();

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bird Migration — Nature G0485 Core</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-app" class="app-shell">
+    <!-- Main Interactive Canvas (Used for both animated menu backdrop & gameplay) -->
+    <canvas id="game-canvas" aria-label="Bird Migration Game Canvas"></canvas>
+
+    <!-- Subtle screen transition curtain -->
+    <div id="transition-curtain" class="transition-curtain" aria-hidden="true"></div>
+
+    <!-- =========================================================
+         IN-GAME HUD
+         ========================================================= -->
+    <header id="hud-overlay" class="hud-overlay hidden" aria-label="Game HUD">
+      <div class="hud-top-row">
+        <div class="hud-group hud-left">
+          <div class="hud-pill level-pill">
+            <span class="hud-label">LEVEL</span>
+            <span id="hud-level-name" class="hud-value">1 · Safe Flight Training</span>
+          </div>
+          <div class="hud-pill objective-pill">
+            <span class="hud-label">OBJECTIVE</span>
+            <span id="hud-objective" class="hud-value">Guide the flock to the sanctuary</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-pill progress-pill">
+            <div class="progress-header">
+              <span class="hud-label">MIGRATION PROGRESS</span>
+              <span id="hud-progress-pct" class="hud-value-sm">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="hud-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div class="hud-stat">
+            <span class="hud-label">FLOCK</span>
+            <span id="hud-flock-count" class="hud-value">9 / 9</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">TIME</span>
+            <span id="hud-timer" class="hud-value">00:00</span>
+          </div>
+          <div id="hud-safety-badge" class="safety-badge safe">
+            <span class="safety-dot"></span>
+            <span id="hud-safety-text">SAFE</span>
+          </div>
+          <button id="btn-hud-clear" class="hud-icon-btn" title="Clear Waypoints" aria-label="Clear Waypoints">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+          <button id="btn-hud-sound" class="hud-icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <button id="btn-hud-pause" class="hud-icon-btn primary-icon" title="Pause Game" aria-label="Pause Game">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Non-blocking Tutorial / Dynamic Tip Banner -->
+      <div id="tutorial-banner" class="tutorial-banner hidden" role="status">
+        <div class="tutorial-badge" id="tutorial-step-badge">STEP 1/4</div>
+        <p id="tutorial-text">Click or tap anywhere ahead to create a route waypoint.</p>
+        <button id="btn-tutorial-dismiss" class="tutorial-dismiss" title="Hide tips">Got it</button>
+      </div>
+
+      <!-- Wind / Weather Alert Toast for Level 2 -->
+      <div id="weather-toast" class="weather-toast hidden" role="status">
+        <span class="weather-icon">🌬️</span>
+        <span id="weather-toast-text">Crosswind shifting Southeast!</span>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         1. MAIN MENU SCREEN
+         ========================================================= -->
+    <section id="screen-menu" class="screen-overlay active" aria-label="Main Menu">
+      <div class="menu-card glass-panel">
+        <div class="game-badge">NATURE G0485 CORE · 2D MIGRATION ADVENTURE</div>
+        <h1 class="game-title">BIRD MIGRATION</h1>
+        <p class="game-subtitle">Guide your flock across sunlit valleys, shifting winds, and storm fronts to reach the sanctuary.</p>
+
+        <div class="menu-actions">
+          <button id="btn-start-game" class="btn btn-primary btn-lg">
+            <span>Start Migration</span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+          <div class="menu-grid-2">
+            <button id="btn-level-select" class="btn btn-secondary">Level Selection</button>
+            <button id="btn-how-to-play" class="btn btn-secondary">How to Play</button>
+            <button id="btn-settings" class="btn btn-secondary">Settings</button>
+            <button id="btn-menu-sound" class="btn btn-secondary">Sound: <span id="menu-sound-label">ON</span></button>
+          </div>
+          <button id="btn-credits" class="btn btn-ghost">Credits &amp; About</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. LEVEL SELECTION SCREEN
+         ========================================================= -->
+    <section id="screen-levels" class="screen-overlay hidden" aria-label="Level Selection">
+      <div class="modal-card glass-panel wide-card">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">MIGRATION ROUTE MAP</span>
+            <h2>Select Your Journey</h2>
+          </div>
+          <button class="btn-close-x" data-nav="menu" aria-label="Back to Main Menu">&times;</button>
+        </div>
+
+        <div class="levels-grid">
+          <!-- Level 1 Card -->
+          <article class="level-card" id="card-level-1">
+            <div class="level-thumb thumb-l1">
+              <span class="level-tag">TUTORIAL · EASY</span>
+              <div class="level-stars" id="stars-level-1">☆☆☆</div>
+            </div>
+            <div class="level-body">
+              <h3>Level 1: Safe Flight Training</h3>
+              <p>Learn waypoint route guidance across calm morning skies, lakes, and basic storm clouds.</p>
+              <div class="level-meta">
+                <span>Best Score: <strong id="best-score-1">0</strong></span>
+                <span>Best Time: <strong id="best-time-1">--:--</strong></span>
+              </div>
+              <button id="btn-play-level-1" class="btn btn-primary btn-block">Fly Level 1</button>
+            </div>
+          </article>
+
+          <!-- Level 2 Card -->
+          <article class="level-card" id="card-level-2">
+            <div class="level-thumb thumb-l2">
+              <span class="level-tag">CHALLENGE · MODERATE</span>
+              <div class="level-stars" id="stars-level-2">☆☆☆</div>
+            </div>
+            <div class="level-body">
+              <h3>Level 2: Hazard Challenge</h3>
+              <p>Navigate competing storm fronts, shifting crosswinds, and narrow mountain passes with multiple routes.</p>
+              <div class="level-meta">
+                <span>Best Score: <strong id="best-score-2">0</strong></span>
+                <span>Best Time: <strong id="best-time-2">--:--</strong></span>
+              </div>
+              <button id="btn-play-level-2" class="btn btn-primary btn-block">Fly Level 2</button>
+              <p id="level-2-lock-note" class="lock-note hidden">Complete Level 1 to unlock!</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-nav="menu">Back to Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. HOW TO PLAY SCREEN
+         ========================================================= -->
+    <section id="screen-howto" class="screen-overlay hidden" aria-label="How to Play">
+      <div class="modal-card glass-panel wide-card">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">FLIGHT MANUAL</span>
+            <h2>How to Play</h2>
+          </div>
+          <button class="btn-close-x" data-nav="menu" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="howto-grid">
+          <div class="howto-step">
+            <div class="howto-icon">📍</div>
+            <h4>1. Place Waypoints</h4>
+            <p>Click or tap ahead of your flock to place glowing migration waypoints. Drag existing waypoints to adjust your path anytime.</p>
+          </div>
+          <div class="howto-step">
+            <div class="howto-icon">🕊️</div>
+            <h4>2. Keep the Flock Together</h4>
+            <p>Your flock follows the leader in V-formation. Smooth curves keep birds aligned and preserve stamina.</p>
+          </div>
+          <div class="howto-step">
+            <div class="howto-icon">⛈️</div>
+            <h4>3. Avoid Hazards</h4>
+            <p>Steer clear of storm clouds, jagged peaks, and danger zones. Watch the Safety Indicator and warning rings.</p>
+          </div>
+          <div class="howto-step">
+            <div class="howto-icon">🌬️</div>
+            <h4>4. Adapt to Wind &amp; Routes</h4>
+            <p>In Level 2, crosswinds shift and storms move along patterns. Choose safe passages and reach the Sanctuary Nest!</p>
+          </div>
+        </div>
+
+        <div class="howto-tips">
+          <strong>Pro Tips:</strong> Right-click (or use the Trash button) to clear waypoints and quickly re-route. Press <kbd>Space</kbd> or <kbd>P</kbd> to pause.
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-nav="menu">Back</button>
+          <button id="btn-howto-start" class="btn btn-primary">Start Level 1</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. SETTINGS SCREEN
+         ========================================================= -->
+    <section id="screen-settings" class="screen-overlay hidden" aria-label="Settings">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">PREFERENCES</span>
+            <h2>Settings</h2>
+          </div>
+          <button id="btn-settings-close" class="btn-close-x" aria-label="Close Settings">&times;</button>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <strong>Nature Ambience &amp; Music</strong>
+              <p class="setting-desc">Gentle breeze, birdsong, and melodic chords</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-music" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <label for="range-music">Ambience Volume</label>
+            <input type="range" id="range-music" min="0" max="100" value="65" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Sound Effects</strong>
+              <p class="setting-desc">Waypoint chimes, wind gusts, and alerts</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-sfx" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <label for="range-sfx">SFX Volume</label>
+            <input type="range" id="range-sfx" min="0" max="100" value="80" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Tutorial &amp; Route Hints</strong>
+              <p class="setting-desc">Show helpful migration corridor guides</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-hints" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row danger-row">
+            <div>
+              <strong>Reset Saved Progress</strong>
+              <p class="setting-desc">Clears scores, stars, and unlocked levels</p>
+            </div>
+            <button id="btn-reset-save" class="btn btn-danger-outline">Reset</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-settings-done" class="btn btn-primary">Save &amp; Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. CREDITS SCREEN
+         ========================================================= -->
+    <section id="screen-credits" class="screen-overlay hidden" aria-label="Credits">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">ABOUT THE GAME</span>
+            <h2>Bird Migration</h2>
+          </div>
+          <button class="btn-close-x" data-nav="menu" aria-label="Close">&times;</button>
+        </div>
+        <div class="credits-body">
+          <p><strong>Game ID:</strong> Nature G0485 Core</p>
+          <p><strong>Genre:</strong> Nature Strategy &amp; Route Guidance</p>
+          <p><strong>Technology:</strong> HTML5 Canvas 2D, Vanilla JavaScript, CSS3, Procedural Web Audio API</p>
+          <p class="credits-note">Crafted as an illustrated 2D indie nature experience celebrating seasonal bird migration, flock harmony, and environmental awareness.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" data-nav="menu">Back to Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. PAUSE SCREEN
+         ========================================================= -->
+    <section id="screen-pause" class="screen-overlay hidden" aria-label="Pause Menu">
+      <div class="modal-card glass-panel compact-card">
+        <span class="eyebrow">FLIGHT PAUSED</span>
+        <h2>Take a Breather</h2>
+        <p class="pause-sub">Your flock is resting in mid-air. Timer is paused.</p>
+        <div class="pause-actions">
+          <button id="btn-resume" class="btn btn-primary btn-block">Resume Flight</button>
+          <button id="btn-pause-restart" class="btn btn-secondary btn-block">Restart Level</button>
+          <button id="btn-pause-settings" class="btn btn-secondary btn-block">Settings</button>
+          <button id="btn-pause-levels" class="btn btn-secondary btn-block">Level Selection</button>
+          <button id="btn-pause-menu" class="btn btn-ghost btn-block">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         7. LEVEL COMPLETED SCREEN (Level 1)
+         ========================================================= -->
+    <section id="screen-complete" class="screen-overlay hidden" aria-label="Level Completed">
+      <div class="modal-card glass-panel result-card">
+        <span class="eyebrow success-text">SANCTUARY REACHED</span>
+        <h2 id="complete-title">Level Completed!</h2>
+        <div id="complete-stars" class="result-stars">★★★</div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Final Score</span>
+            <span id="complete-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Migration Accuracy</span>
+            <span id="complete-accuracy" class="stat-val">100%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Completion Time</span>
+            <span id="complete-time" class="stat-val">00:00</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Birds Arrived</span>
+            <span id="complete-birds" class="stat-val">9 / 9</span>
+          </div>
+        </div>
+
+        <div class="modal-footer result-actions">
+          <button id="btn-complete-replay" class="btn btn-secondary">Replay</button>
+          <button id="btn-next-level" class="btn btn-primary">Next Level &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         8. GAME OVER SCREEN
+         ========================================================= -->
+    <section id="screen-gameover" class="screen-overlay hidden" aria-label="Game Over">
+      <div class="modal-card glass-panel result-card">
+        <span class="eyebrow danger-text">MIGRATION INTERRUPTED</span>
+        <h2>Flock Scattered</h2>
+        <p id="gameover-reason" class="result-sub">Too many birds lost stamina in severe hazards.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Distance Covered</span>
+            <span id="gameover-progress" class="stat-val">0%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Time Elapsed</span>
+            <span id="gameover-time" class="stat-val">00:00</span>
+          </div>
+        </div>
+
+        <div class="modal-footer result-actions">
+          <button id="btn-gameover-menu" class="btn btn-ghost">Main Menu</button>
+          <button id="btn-gameover-retry" class="btn btn-primary">Try Again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         9. FINAL VICTORY SCREEN (After Level 2)
+         ========================================================= -->
+    <section id="screen-victory" class="screen-overlay hidden" aria-label="Final Victory">
+      <div class="modal-card glass-panel result-card victory-glow">
+        <span class="eyebrow success-text">MIGRATION COMPLETE</span>
+        <h2>Grand Sanctuary Victory!</h2>
+        <p class="result-sub">You successfully guided the flock through both safe valleys and treacherous hazard patterns!</p>
+        <div id="victory-stars" class="result-stars">★★★</div>
+        <div id="victory-rating" class="rating-pill">Performance Rating: Master Navigator</div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Final Score</span>
+            <span id="victory-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Migration Success</span>
+            <span id="victory-success" class="stat-val">100%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Route Accuracy</span>
+            <span id="victory-accuracy" class="stat-val">100%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Completion Time</span>
+            <span id="victory-time" class="stat-val">00:00</span>
+          </div>
+        </div>
+
+        <div class="modal-footer result-actions">
+          <button id="btn-victory-menu" class="btn btn-secondary">Main Menu</button>
+          <button id="btn-victory-levels" class="btn btn-secondary">Level Select</button>
+          <button id="btn-victory-replay" class="btn btn-primary">Play Again</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/flock.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

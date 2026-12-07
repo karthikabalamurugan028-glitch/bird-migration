@@ -178,6 +178,14 @@ html, body {
   margin-bottom: 12px;
 }
 
+.game-mark {
+  display: flex;
+  justify-content: center;
+  margin: 10px auto 8px;
+  color: #e3c177;
+  filter: drop-shadow(0 5px 16px rgba(6, 20, 17, 0.32));
+}
+
 .game-title {
   font-size: clamp(2rem, 4.5vw, 2.9rem);
   font-weight: 800;
@@ -236,6 +244,13 @@ html, body {
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.btn:focus-visible,
+.btn-close-x:focus-visible,
+.hud-icon-btn:focus-visible {
+  outline: 3px solid rgba(224, 173, 88, 0.75);
+  outline-offset: 3px;
 }
 
 .btn-lg {
@@ -711,6 +726,204 @@ html, body {
   flex-wrap: wrap;
 }
 
+.bird-select-card {
+  max-width: 930px;
+}
+
+.selection-intro {
+  margin-top: 5px;
+  color: var(--ink-mid);
+  font-size: 0.9rem;
+}
+
+.bird-selection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bird-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+  padding: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(32, 53, 47, 0.12);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(233, 239, 222, 0.88));
+  color: var(--ink-dark);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(31, 57, 45, 0.08);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.bird-choice:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 11px 22px rgba(31, 57, 45, 0.16);
+}
+
+.bird-choice:focus-visible {
+  outline: 3px solid rgba(40, 108, 82, 0.48);
+  outline-offset: 2px;
+}
+
+.bird-choice.selected {
+  border-color: #3c8760;
+  background: linear-gradient(160deg, #fffdf0, #e1efdc);
+  box-shadow: 0 0 0 2px rgba(60, 135, 96, 0.2), 0 10px 24px rgba(31, 85, 60, 0.16);
+}
+
+.bird-preview {
+  display: block;
+  width: 100%;
+  height: 88px;
+  border-radius: 11px;
+  background:
+    radial-gradient(ellipse at 50% 92%, rgba(255, 255, 255, 0.92), transparent 55%),
+    linear-gradient(180deg, #b9dbe0, #e4e6d3);
+}
+
+.bird-choice:nth-child(2) .bird-preview {
+  background: linear-gradient(180deg, #d6c6b3, #f3d9bd);
+}
+
+.bird-choice:nth-child(3) .bird-preview {
+  background: linear-gradient(180deg, #9fc6d7, #e3eadc);
+}
+
+.bird-choice:nth-child(4) .bird-preview {
+  background: linear-gradient(180deg, #bbc4c4, #ead7ad);
+}
+
+.bird-choice:nth-child(5) .bird-preview {
+  background: linear-gradient(180deg, #b9c9ce, #eff0e8);
+}
+
+.bird-choice:nth-child(6) .bird-preview {
+  background: linear-gradient(180deg, #b4c7c3, #f0dfc8);
+}
+
+.bird-choice-name {
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.bird-choice-scientific {
+  font-size: 0.7rem;
+  font-style: italic;
+  color: var(--ink-light);
+}
+
+.bird-choice-description {
+  min-height: 2.5em;
+  font-size: 0.73rem;
+  line-height: 1.35;
+  color: var(--ink-mid);
+}
+
+.bird-select-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  margin-top: 14px;
+  color: var(--accent-teal);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.selection-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4a9a69;
+  box-shadow: 0 0 0 4px rgba(74, 154, 105, 0.14);
+}
+
+.briefing-card {
+  max-width: 570px;
+}
+
+.briefing-card h2 {
+  margin-bottom: 8px;
+  color: var(--ink-dark);
+  font-size: 1.8rem;
+}
+
+.briefing-objective {
+  color: var(--ink-mid);
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.briefing-route {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 13px 15px;
+  border: 1px solid rgba(40, 108, 82, 0.14);
+  border-radius: 15px;
+  background: linear-gradient(120deg, rgba(75, 141, 99, 0.12), rgba(228, 190, 110, 0.16));
+}
+
+.briefing-route-icon {
+  display: grid;
+  flex: 0 0 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(40, 108, 82, 0.12);
+  color: var(--accent-teal);
+  font-size: 1.65rem;
+}
+
+.briefing-route strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.briefing-route p {
+  color: var(--ink-mid);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.briefing-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.briefing-controls > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink-mid);
+  font-size: 0.78rem;
+}
+
+.briefing-controls kbd {
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border: 1px solid rgba(32, 53, 47, 0.15);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--ink-dark);
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
 /* =========================================================
    IN-GAME HUD (NON-BLOCKING)
    ========================================================= */
@@ -934,10 +1147,22 @@ html, body {
   .howto-grid {
     grid-template-columns: 1fr;
   }
+  .bird-selection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bird-preview {
+    height: 68px;
+  }
   .glass-panel {
     padding: 20px 18px;
     max-height: 92vh;
     overflow-y: auto;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 860px) {
+  .bird-selection-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -960,6 +1185,17 @@ html, body {
   }
   .menu-grid-2 {
     grid-template-columns: 1fr;
+  }
+  .bird-selection-grid,
+  .briefing-controls {
+    grid-template-columns: 1fr;
+  }
+  .bird-select-card {
+    max-height: 94vh;
+    overflow-y: auto;
+  }
+  .bird-preview {
+    height: 72px;
   }
   .tutorial-banner {
     border-radius: 16px;

@@ -106,7 +106,7 @@
     renderMenuScene(time, dt) {
       this.updateAmbient(dt, 14, -2);
       const ctx = this.ctx;
-      this._beginWorldTransform('morning');
+      this._beginWorldTransform('countryside');
 
       this._drawEnvironment(ctx, 'morning', time);
 
@@ -139,10 +139,10 @@
       const showHints = options.showHints !== false;
       const hoverWorld = options.hoverWorld || null;
 
-      this._beginWorldTransform(level.theme);
+      this._beginWorldTransform(level.environment || level.theme);
 
       // 1. Background landscape
-      this._drawEnvironment(ctx, level.theme, time);
+      this._drawEnvironment(ctx, level.environment || level.theme, time);
 
       // 2. Wind Zones (Levels 2-4)
       if (level.windZones && level.windZones.length > 0) {
@@ -184,21 +184,22 @@
       const ctx = this.ctx;
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      const dusk = theme === 'dusk';
+      const dusk = theme === 'dusk' || theme === 'coast';
       const worldTop = (this.offsetY * this.dpr) / this.canvas.height;
       const worldBottom = ((this.offsetY + WORLD_H * this.scale) * this.dpr) / this.canvas.height;
       const letterbox = ctx.createLinearGradient(0, 0, 0, this.canvas.height);
-      if (dusk) {
-        letterbox.addColorStop(0, '#243c5c');
-        letterbox.addColorStop(worldTop, '#243c5c');
-        letterbox.addColorStop(worldBottom, '#29463f');
-        letterbox.addColorStop(1, '#29463f');
-      } else {
-        letterbox.addColorStop(0, '#58add7');
-        letterbox.addColorStop(worldTop, '#58add7');
-        letterbox.addColorStop(worldBottom, '#315f49');
-        letterbox.addColorStop(1, '#315f49');
-      }
+      const skyColor = theme === 'forest' ? '#5e8a94'
+        : theme === 'wetlands' ? '#5fa9c1'
+          : theme === 'coast' ? '#593a55'
+            : '#58add7';
+      const groundColor = theme === 'forest' ? '#203e35'
+        : theme === 'wetlands' ? '#315d56'
+          : theme === 'coast' ? '#3b5555'
+            : '#315f49';
+      letterbox.addColorStop(0, skyColor);
+      letterbox.addColorStop(worldTop, skyColor);
+      letterbox.addColorStop(worldBottom, groundColor);
+      letterbox.addColorStop(1, groundColor);
       ctx.fillStyle = letterbox;
       ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
       const glowX = this.canvas.width * (dusk ? 0.76 : 0.23);
@@ -227,12 +228,30 @@
       this.ctx.restore();
     }
 
-    _drawEnvironment(ctx, theme, time) {
-      const isDusk = theme === 'dusk';
+    _drawEnvironment(ctx, environment, time) {
+      const isDusk = environment === 'dusk' || environment === 'coast';
+      const isForest = environment === 'forest';
+      const isWetlands = environment === 'wetlands';
+      const isCoast = environment === 'coast';
 
       // Wide sky with soft horizon light
       const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
-      if (isDusk) {
+      if (isCoast) {
+        skyGrad.addColorStop(0, '#593a55');
+        skyGrad.addColorStop(0.38, '#a35f73');
+        skyGrad.addColorStop(0.72, '#ee9277');
+        skyGrad.addColorStop(1, '#ffd28a');
+      } else if (isForest) {
+        skyGrad.addColorStop(0, '#5e8a94');
+        skyGrad.addColorStop(0.44, '#9cc0ad');
+        skyGrad.addColorStop(0.8, '#d7d6b1');
+        skyGrad.addColorStop(1, '#e8d5a5');
+      } else if (isWetlands) {
+        skyGrad.addColorStop(0, '#5fa9c1');
+        skyGrad.addColorStop(0.42, '#a4d5d0');
+        skyGrad.addColorStop(0.8, '#d8e6d0');
+        skyGrad.addColorStop(1, '#efd7a7');
+      } else if (isDusk) {
         skyGrad.addColorStop(0, '#243c5c');
         skyGrad.addColorStop(0.38, '#637a9a');
         skyGrad.addColorStop(0.7, '#c88d8a');
@@ -247,12 +266,12 @@
       ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
       // Sun / Sunset Glow
-      const sunX = isDusk ? 1000 : 245;
-      const sunY = isDusk ? 330 : 150;
-      const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 300);
+      const sunX = isCoast ? 985 : (isDusk ? 1000 : 245);
+      const sunY = isCoast ? 278 : (isDusk ? 330 : 150);
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, isCoast ? 360 : 300);
       if (isDusk) {
-        sunGlow.addColorStop(0, 'rgba(255, 230, 177, 0.88)');
-        sunGlow.addColorStop(0.36, 'rgba(255, 160, 123, 0.32)');
+        sunGlow.addColorStop(0, 'rgba(255, 232, 179, 0.9)');
+        sunGlow.addColorStop(0.36, isCoast ? 'rgba(255, 159, 122, 0.42)' : 'rgba(255, 160, 123, 0.32)');
         sunGlow.addColorStop(1, 'rgba(255, 165, 96, 0)');
       } else {
         sunGlow.addColorStop(0, 'rgba(255, 250, 218, 0.88)');
@@ -266,12 +285,25 @@
 
       ctx.fillStyle = isDusk ? '#ffe094' : '#fff7d4';
       ctx.beginPath();
-      ctx.arc(sunX, sunY, isDusk ? 38 : 32, 0, Math.PI * 2);
+      ctx.arc(sunX, sunY, isCoast ? 50 : (isDusk ? 38 : 32), 0, Math.PI * 2);
       ctx.fill();
 
       // Soft Drifting Clouds
       for (const c of this.clouds) {
-        this._drawCloud(ctx, c.x, c.y, c.scale, isDusk ? 0.34 : c.alpha, isDusk ? '#ffd7c2' : '#ffffff');
+        this._drawCloud(ctx, c.x, c.y, c.scale, isDusk ? 0.38 : c.alpha, isDusk ? '#ffd7c2' : '#ffffff');
+      }
+
+      if (isForest) {
+        this._drawForestEnvironment(ctx, time);
+        return;
+      }
+      if (isWetlands) {
+        this._drawWetlandsEnvironment(ctx, time);
+        return;
+      }
+      if (isCoast) {
+        this._drawCoastalEnvironment(ctx, time);
+        return;
       }
 
       // Faint alpine silhouettes, softened by distance haze

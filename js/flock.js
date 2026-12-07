@@ -22,10 +22,11 @@
   }
 
   class BirdFlock {
-    constructor(startX, startY, startAngle = 0) {
+    constructor(startX, startY, startAngle = 0, speciesId = 'arctic-tern') {
       this.waypoints = [];
       this.birds = [];
       this.feathers = [];
+      this.speciesId = speciesId;
       this.safetyState = 'safe'; // 'safe' | 'caution' | 'danger'
       this.activeHazardIds = new Set();
 
@@ -60,6 +61,7 @@
 
         this.birds.push({
           id: i,
+          speciesId,
           isLeader: slot.isLeader,
           slotBack: slot.back,
           slotSide: slot.side,

@@ -455,6 +455,185 @@
       }
     }
 
+    _drawForestEnvironment(ctx, time) {
+      const mist = ctx.createLinearGradient(0, 360, 0, 555);
+      mist.addColorStop(0, 'rgba(230, 238, 216, 0)');
+      mist.addColorStop(0.55, 'rgba(223, 236, 205, 0.38)');
+      mist.addColorStop(1, 'rgba(223, 236, 205, 0)');
+      ctx.fillStyle = mist;
+      ctx.fillRect(0, 350, WORLD_W, 210);
+
+      const layers = [
+        { base: 510, color: '#78977d', crown: '#87a383', height: 66, sway: 3 },
+        { base: 605, color: '#4d765d', crown: '#5e8764', height: 82, sway: 4 },
+        { base: 720, color: '#203e35', crown: '#2b5140', height: 108, sway: 5 }
+      ];
+
+      for (let layer = 0; layer < layers.length; layer++) {
+        const row = layers[layer];
+        const step = layer === 0 ? 34 : 29;
+        let index = 0;
+        for (let x = -24; x < WORLD_W + 36; x += step, index++) {
+          const height = row.height * (0.66 + ((index * 7) % 9) / 18);
+          const width = step * (0.72 + (index % 3) * 0.14);
+          const sway = Math.sin(time * (0.42 + layer * 0.12) + index * 0.8) * row.sway;
+          const crownY = row.base - height;
+
+          ctx.fillStyle = row.color;
+          ctx.fillRect(x + sway - 2, crownY + height * 0.4, 4, height * 0.62);
+          ctx.fillStyle = index % 4 === 0 ? row.crown : row.color;
+          ctx.beginPath();
+          ctx.ellipse(x + sway, crownY + height * 0.48, width * 0.56, height * 0.46, 0, 0, Math.PI * 2);
+          ctx.ellipse(x + sway - width * 0.31, crownY + height * 0.65, width * 0.42, height * 0.31, 0, 0, Math.PI * 2);
+          ctx.ellipse(x + sway + width * 0.3, crownY + height * 0.66, width * 0.41, height * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const canopyLight = ctx.createLinearGradient(0, 0, 0, 500);
+      canopyLight.addColorStop(0, 'rgba(239, 229, 174, 0)');
+      canopyLight.addColorStop(0.72, 'rgba(239, 229, 174, 0.09)');
+      canopyLight.addColorStop(1, 'rgba(239, 229, 174, 0)');
+      ctx.fillStyle = canopyLight;
+      ctx.beginPath();
+      ctx.moveTo(285, 0);
+      ctx.lineTo(415, 0);
+      ctx.lineTo(580, 520);
+      ctx.lineTo(500, 520);
+      ctx.closePath();
+      ctx.moveTo(760, 0);
+      ctx.lineTo(835, 0);
+      ctx.lineTo(980, 500);
+      ctx.lineTo(920, 500);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    _drawWetlandsEnvironment(ctx, time) {
+      ctx.fillStyle = '#b4c9a2';
+      ctx.beginPath();
+      ctx.moveTo(0, 485);
+      ctx.quadraticCurveTo(180, 445, 370, 480);
+      ctx.quadraticCurveTo(600, 510, 835, 465);
+      ctx.quadraticCurveTo(1050, 438, WORLD_W, 480);
+      ctx.lineTo(WORLD_W, 560);
+      ctx.lineTo(0, 560);
+      ctx.closePath();
+      ctx.fill();
+
+      const water = ctx.createLinearGradient(0, 490, 0, WORLD_H);
+      water.addColorStop(0, '#78b9be');
+      water.addColorStop(0.44, '#478f98');
+      water.addColorStop(1, '#285f62');
+      ctx.fillStyle = water;
+      ctx.fillRect(0, 495, WORLD_W, WORLD_H - 495);
+
+      // Reedy islands break the water into shallow, winding channels.
+      ctx.fillStyle = '#6e9a72';
+      ctx.beginPath();
+      ctx.moveTo(0, 555);
+      ctx.quadraticCurveTo(150, 525, 285, 562);
+      ctx.quadraticCurveTo(420, 596, 565, 552);
+      ctx.quadraticCurveTo(715, 525, 845, 570);
+      ctx.quadraticCurveTo(1010, 605, WORLD_W, 548);
+      ctx.lineTo(WORLD_W, 615);
+      ctx.quadraticCurveTo(1060, 649, 890, 625);
+      ctx.quadraticCurveTo(735, 596, 572, 632);
+      ctx.quadraticCurveTo(410, 667, 260, 625);
+      ctx.quadraticCurveTo(120, 594, 0, 635);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(211, 239, 214, 0.5)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 13; i++) {
+        const x = (i * 103 + time * (8 + (i % 3) * 2)) % (WORLD_W + 80) - 40;
+        const y = 520 + (i % 5) * 34;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + 16, y - 3, x + 36, y);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(39, 82, 54, 0.72)';
+      ctx.lineWidth = 2.4;
+      for (let i = 0; i < 30; i++) {
+        const x = (i * 47 + 13) % WORLD_W;
+        const y = 552 + (i % 4) * 36;
+        const sway = Math.sin(time * 1.4 + i) * 3;
+        ctx.beginPath();
+        ctx.moveTo(x, y + 15);
+        ctx.quadraticCurveTo(x + sway, y, x + sway - 3, y - 9 - (i % 3) * 3);
+        ctx.moveTo(x + 4, y + 15);
+        ctx.quadraticCurveTo(x + 7 + sway, y + 4, x + 10 + sway, y - 4);
+        ctx.stroke();
+      }
+    }
+
+    _drawCoastalEnvironment(ctx, time) {
+      // Warm headlands frame the open sea and catch the last light.
+      const cliffs = ctx.createLinearGradient(0, 435, 0, WORLD_H);
+      cliffs.addColorStop(0, '#a97d66');
+      cliffs.addColorStop(0.55, '#755d50');
+      cliffs.addColorStop(1, '#374f4b');
+      ctx.fillStyle = cliffs;
+      ctx.beginPath();
+      ctx.moveTo(0, 448);
+      ctx.quadraticCurveTo(150, 455, 265, 510);
+      ctx.quadraticCurveTo(390, 568, 520, 548);
+      ctx.lineTo(640, WORLD_H);
+      ctx.lineTo(0, WORLD_H);
+      ctx.closePath();
+      ctx.fill();
+
+      const ocean = ctx.createLinearGradient(0, 435, 0, WORLD_H);
+      ocean.addColorStop(0, '#6d8390');
+      ocean.addColorStop(0.38, '#547784');
+      ocean.addColorStop(1, '#294e59');
+      ctx.fillStyle = ocean;
+      ctx.fillRect(500, 455, WORLD_W - 500, WORLD_H - 455);
+
+      ctx.fillStyle = '#6f6157';
+      ctx.beginPath();
+      ctx.moveTo(835, 498);
+      ctx.lineTo(858, 436);
+      ctx.lineTo(876, 489);
+      ctx.closePath();
+      ctx.moveTo(1086, 508);
+      ctx.lineTo(1110, 451);
+      ctx.lineTo(1127, 506);
+      ctx.closePath();
+      ctx.fill();
+
+      const reflection = ctx.createLinearGradient(900, 0, 1050, 0);
+      reflection.addColorStop(0, 'rgba(255, 207, 135, 0)');
+      reflection.addColorStop(0.5, 'rgba(255, 207, 135, 0.26)');
+      reflection.addColorStop(1, 'rgba(255, 207, 135, 0)');
+      ctx.fillStyle = reflection;
+      ctx.fillRect(860, 445, 260, 275);
+
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 15; i++) {
+        const y = 475 + i * 16;
+        const span = 15 + (i % 4) * 11;
+        const x = 520 + (i * 67 + time * (12 + i % 3 * 3)) % 750;
+        ctx.strokeStyle = i % 3 === 0 ? 'rgba(255, 226, 179, 0.48)' : 'rgba(207, 224, 214, 0.28)';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + span * 0.5, y - 2, x + span, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#324b4c';
+      ctx.beginPath();
+      ctx.moveTo(638, 606);
+      ctx.quadraticCurveTo(715, 566, 792, 602);
+      ctx.lineTo(823, WORLD_H);
+      ctx.lineTo(595, WORLD_H);
+      ctx.closePath();
+      ctx.fill();
+    }
+
     _drawCloud(ctx, x, y, scale, alpha, color) {
       ctx.save();
       ctx.translate(x, y);

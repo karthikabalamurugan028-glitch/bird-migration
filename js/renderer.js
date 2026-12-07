@@ -7,6 +7,17 @@
 
   const WORLD_W = 1280;
   const WORLD_H = 720;
+  const BIRD_PLUMAGES = [
+    { body: '#dce7dc', wing: '#263f4c', feather: '#7fa38f', crown: '#8b573b', beak: '#d99448' },
+    { body: '#e8d1a6', wing: '#73594b', feather: '#b9865c', crown: '#eee1c3', beak: '#bd7045' },
+    { body: '#c9d8d1', wing: '#354f55', feather: '#819990', crown: '#bb7548', beak: '#dba351' },
+    { body: '#d9c8a9', wing: '#3e5361', feather: '#718797', crown: '#b28b52', beak: '#c77a46' },
+    { body: '#e6d9c4', wing: '#53664f', feather: '#9eaa78', crown: '#a65e43', beak: '#d7a353' },
+    { body: '#d2ded7', wing: '#455d70', feather: '#859ab1', crown: '#bd7950', beak: '#d59a4c' },
+    { body: '#e2c7a6', wing: '#634f4d', feather: '#aa7864', crown: '#e1b45e', beak: '#c87943' },
+    { body: '#d8e2d8', wing: '#3a514d', feather: '#829d80', crown: '#a76448', beak: '#d39a50' },
+    { body: '#e8d7b6', wing: '#4d6170', feather: '#8497a4', crown: '#b36d45', beak: '#d4954d' }
+  ];
 
   class GameRenderer {
     constructor(canvas) {
@@ -864,17 +875,7 @@
       ctx.rotate(angle);
       ctx.scale(scale, scale);
 
-      const plumage = [
-        { body: '#dce7dc', wing: '#263f4c', feather: '#7fa38f', crown: '#8b573b', beak: '#d99448' },
-        { body: '#e8d1a6', wing: '#73594b', feather: '#b9865c', crown: '#eee1c3', beak: '#bd7045' },
-        { body: '#c9d8d1', wing: '#354f55', feather: '#819990', crown: '#bb7548', beak: '#dba351' },
-        { body: '#d9c8a9', wing: '#3e5361', feather: '#718797', crown: '#b28b52', beak: '#c77a46' },
-        { body: '#e6d9c4', wing: '#53664f', feather: '#9eaa78', crown: '#a65e43', beak: '#d7a353' },
-        { body: '#d2ded7', wing: '#455d70', feather: '#859ab1', crown: '#bd7950', beak: '#d59a4c' },
-        { body: '#e2c7a6', wing: '#634f4d', feather: '#aa7864', crown: '#e1b45e', beak: '#c87943' },
-        { body: '#d8e2d8', wing: '#3a514d', feather: '#829d80', crown: '#a76448', beak: '#d39a50' },
-        { body: '#e8d7b6', wing: '#4d6170', feather: '#8497a4', crown: '#b36d45', beak: '#d4954d' }
-      ][variation % 9];
+      const plumage = BIRD_PLUMAGES[variation % BIRD_PLUMAGES.length];
 
       if (isLeader) {
         ctx.fillStyle = 'rgba(255, 226, 155, 0.2)';

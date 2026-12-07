@@ -92,21 +92,76 @@
     <section id="screen-menu" class="screen-overlay active" aria-label="Main Menu">
       <div class="menu-card glass-panel">
         <div class="game-badge">NATURE G0485 CORE · 4-LEVEL MIGRATION ADVENTURE</div>
+        <div class="game-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="48" height="48" fill="none">
+            <circle cx="32" cy="32" r="29" stroke="currentColor" stroke-width="1.5" opacity=".55" />
+            <path d="M15 38c10-1 16-9 24-19-1 10-4 17-11 21 9 2 15-1 21-7-2 12-10 19-23 18-7-.5-11-5-11-13Z" fill="currentColor" />
+            <path d="M19 41c8 2 15-1 23-8" stroke="#24493e" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
         <h1 class="game-title">BIRD MIGRATION</h1>
-        <p class="game-subtitle">Guide your flock across sunlit valleys, shifting winds, and storm fronts to reach the sanctuary.</p>
+        <p class="game-subtitle">A journey through wild places.<br />Lead your flock safely home.</p>
 
         <div class="menu-actions">
           <button id="btn-start-game" class="btn btn-primary btn-lg">
-            <span>Start Migration</span>
+            <span>Play Game</span>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           </button>
           <div class="menu-grid-2">
             <button id="btn-level-select" class="btn btn-secondary">Level Selection</button>
+            <button id="btn-bird-select" class="btn btn-secondary">Choose Your Bird</button>
             <button id="btn-how-to-play" class="btn btn-secondary">How to Play</button>
             <button id="btn-settings" class="btn btn-secondary">Settings</button>
             <button id="btn-menu-sound" class="btn btn-secondary">Music: <span id="menu-sound-label">ON</span></button>
           </div>
           <button id="btn-credits" class="btn btn-ghost">Credits &amp; About</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-birds" class="screen-overlay hidden" aria-label="Bird Selection">
+      <div class="modal-card glass-panel wide-card bird-select-card">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">MEET THE MIGRATORS</span>
+            <h2>Choose Your Flock</h2>
+            <p class="selection-intro">Pick a species to lead the entire flock on every migration.</p>
+          </div>
+          <button id="btn-bird-close" class="btn-close-x" aria-label="Back">&times;</button>
+        </div>
+        <div id="bird-selection-grid" class="bird-selection-grid" aria-label="Available bird species"></div>
+        <div class="bird-select-summary">
+          <span class="selection-dot"></span>
+          <span id="bird-selection-summary">Arctic Tern selected</span>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-bird-back" class="btn btn-ghost">Back</button>
+          <button id="btn-bird-continue" class="btn btn-primary">Use This Flock</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-instructions" class="screen-overlay hidden" aria-label="Level Briefing">
+      <div class="modal-card glass-panel briefing-card">
+        <span class="eyebrow">FIELD BRIEFING</span>
+        <h2 id="briefing-title">Prepare for flight</h2>
+        <p id="briefing-objective" class="briefing-objective"></p>
+        <div class="briefing-route">
+          <span class="briefing-route-icon" aria-hidden="true">⌖</span>
+          <div>
+            <strong>Mission</strong>
+            <p id="briefing-tip">Guide your flock to the sanctuary.</p>
+          </div>
+        </div>
+        <div class="briefing-controls">
+          <div><kbd>Click</kbd><span>Place a waypoint ahead</span></div>
+          <div><kbd>Drag</kbd><span>Shape your route</span></div>
+          <div><kbd>Right-click</kbd><span>Clear waypoints</span></div>
+          <div><kbd>Esc</kbd><span>Pause the flight</span></div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-instructions-back" class="btn btn-ghost">Back</button>
+          <button id="btn-instructions-start" class="btn btn-primary">Begin Migration</button>
         </div>
       </div>
     </section>
@@ -133,7 +188,7 @@
             </div>
             <div class="level-body">
               <h3>Level 1: Safe Flight Training</h3>
-              <p>Learn waypoint route guidance across calm morning skies, lakes, and basic storm clouds.</p>
+              <p>Cross green countryside, mountain ridges, and a clear blue morning sky.</p>
               <div class="level-meta">
                 <span>Best Score: <strong id="best-score-1">0</strong></span>
                 <span>Best Time: <strong id="best-time-1">--:--</strong></span>
@@ -150,7 +205,7 @@
             </div>
             <div class="level-body">
               <h3>Level 2: Hazard Challenge</h3>
-              <p>Navigate competing storm fronts, shifting crosswinds, and narrow mountain passes with multiple routes.</p>
+              <p>Weave between towering trees, cloud banks, and shifting forest winds.</p>
               <div class="level-meta">
                 <span>Best Score: <strong id="best-score-2">0</strong></span>
                 <span>Best Time: <strong id="best-time-2">--:--</strong></span>
@@ -168,7 +223,7 @@
             </div>
             <div class="level-body">
               <h3>Level 3: Coastal Headwinds</h3>
-              <p>Navigate coastal gusts, sea stacks, and a moving squall along two safe routes.</p>
+              <p>Follow shining rivers through reeds, wetlands, and marshland gusts.</p>
               <div class="level-meta">
                 <span>Best Score: <strong id="best-score-3">0</strong></span>
                 <span>Best Time: <strong id="best-time-3">--:--</strong></span>
@@ -185,8 +240,8 @@
               <div class="level-stars" id="stars-level-4">☆☆☆</div>
             </div>
             <div class="level-body">
-              <h3>Level 4: Arctic Passage</h3>
-              <p>Survive moving blizzards, polar winds, and a vortex on the final migration.</p>
+              <h3>Level 4: Coastal Sunset</h3>
+              <p>Navigate sea stacks and coastal squalls beneath a glowing sunset.</p>
               <div class="level-meta">
                 <span>Best Score: <strong id="best-score-4">0</strong></span>
                 <span>Best Time: <strong id="best-time-4">--:--</strong></span>
@@ -468,6 +523,7 @@
   <script src="js/storage.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/levels.js"></script>
+  <script src="js/birds.js"></script>
   <script src="js/flock.js"></script>
   <script src="js/renderer.js"></script>
   <script src="script.js"></script>

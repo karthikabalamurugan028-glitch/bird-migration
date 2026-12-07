@@ -16,6 +16,7 @@
       type: 'Tutorial',
       difficulty: 'Easy',
       theme: 'morning',
+      environment: 'countryside',
       objective: 'Guide the flock along the safe sky corridor to the Sanctuary.',
       parTime: 28,
       start: { x: 130, y: 385, angle: 0 },
@@ -101,6 +102,7 @@
       type: 'Environmental Challenge',
       difficulty: 'Easy to Moderate',
       theme: 'dusk',
+      environment: 'forest',
       objective: 'Adapt your route around moving storms and shifting crosswinds.',
       parTime: 36,
       start: { x: 120, y: 360, angle: 0 },
@@ -241,6 +243,7 @@
       type: 'Wind Challenge',
       difficulty: 'Moderate',
       theme: 'morning',
+      environment: 'wetlands',
       objective: 'Guide the flock through coastal gusts and between the sea stacks.',
       parTime: 42,
       start: { x: 110, y: 360, angle: 0 },
@@ -283,15 +286,16 @@
 
     4: {
       id: 4,
-      name: 'Arctic Passage',
-      shortTitle: '4 · Arctic Passage',
+      name: 'Coastal Sunset',
+      shortTitle: '4 · Coastal Sunset',
       type: 'Final Challenge',
       difficulty: 'Hard',
       theme: 'dusk',
-      objective: 'Survive the arctic storm belts and reach the northern sanctuary.',
+      environment: 'coast',
+      objective: 'Navigate the coastal storm belt and reach the golden-hour refuge.',
       parTime: 48,
       start: { x: 105, y: 360, angle: 0 },
-      sanctuary: { x: 1150, y: 350, radius: 56, label: 'Northern Sanctuary' },
+      sanctuary: { x: 1150, y: 350, radius: 56, label: 'Golden Coast Refuge' },
       safeRoutes: [
         [
           { x: 105, y: 360 }, { x: 300, y: 205 }, { x: 565, y: 190 },
@@ -309,23 +313,23 @@
         { id: 'l4-b4', x: 840, y: 505, radius: 30, collected: false }
       ],
       hazards: [
-        { id: 'l4-ridge-west', kind: 'crag', label: 'Ice Ridge', baseX: 325, baseY: 360, x: 325, y: 360, radius: 48, warningRadius: 90, motion: null },
-        { id: 'l4-blizzard-west', kind: 'moving_storm', label: 'West Blizzard', baseX: 495, baseY: 360, x: 495, y: 360, radius: 54, warningRadius: 98, motion: { type: 'vertical', amp: 150, speed: 0.76, phase: 0 } },
-        { id: 'l4-blizzard-east', kind: 'moving_storm', label: 'East Blizzard', baseX: 770, baseY: 360, x: 770, y: 360, radius: 58, warningRadius: 104, motion: { type: 'vertical', amp: 155, speed: 0.7, phase: Math.PI } },
-        { id: 'l4-vortex', kind: 'vortex', label: 'Polar Vortex', baseX: 980, baseY: 360, x: 980, y: 360, radius: 50, warningRadius: 96, motion: { type: 'ellipse', rx: 35, ry: 120, speed: 0.62, phase: 1.1 } }
+        { id: 'l4-ridge-west', kind: 'crag', label: 'Western Sea Stack', baseX: 325, baseY: 360, x: 325, y: 360, radius: 48, warningRadius: 90, motion: null },
+        { id: 'l4-blizzard-west', kind: 'moving_storm', label: 'West Coast Squall', baseX: 495, baseY: 360, x: 495, y: 360, radius: 54, warningRadius: 98, motion: { type: 'vertical', amp: 150, speed: 0.76, phase: 0 } },
+        { id: 'l4-blizzard-east', kind: 'moving_storm', label: 'East Coast Squall', baseX: 770, baseY: 360, x: 770, y: 360, radius: 58, warningRadius: 104, motion: { type: 'vertical', amp: 155, speed: 0.7, phase: Math.PI } },
+        { id: 'l4-vortex', kind: 'vortex', label: 'Ocean Vortex', baseX: 980, baseY: 360, x: 980, y: 360, radius: 50, warningRadius: 96, motion: { type: 'ellipse', rx: 35, ry: 120, speed: 0.62, phase: 1.1 } }
       ],
       windZones: [
-        { id: 'l4-ice-gust-west', x: 360, y: 110, width: 235, height: 510, vx: -20, vy: 28, label: 'Ice Gust' },
-        { id: 'l4-ice-gust-east', x: 685, y: 110, width: 245, height: 510, vx: 18, vy: -26, label: 'Polar Jetstream' }
+        { id: 'l4-ice-gust-west', x: 360, y: 110, width: 235, height: 510, vx: -20, vy: 28, label: 'Coastal Gust' },
+        { id: 'l4-ice-gust-east', x: 685, y: 110, width: 245, height: 510, vx: 18, vy: -26, label: 'Ocean Jetstream' }
       ],
       windSchedule: [
-        { duration: 8, w1: { vx: -20, vy: 28 }, w2: { vx: 18, vy: -26 }, label: 'Arctic crosswind strengthening' },
-        { duration: 8, w1: { vx: 18, vy: -30 }, w2: { vx: -22, vy: 28 }, label: 'Polar winds have reversed' },
+        { duration: 8, w1: { vx: -20, vy: 28 }, w2: { vx: 18, vy: -26 }, label: 'Coastal crosswind strengthening' },
+        { duration: 8, w1: { vx: 18, vy: -30 }, w2: { vx: -22, vy: 28 }, label: 'Ocean winds have reversed' },
         { duration: 7, w1: { vx: 28, vy: 8 }, w2: { vx: 26, vy: -8 }, label: 'A brief eastbound jetstream' }
       ],
       tutorialSteps: [
-        { badge: 'FINAL PASSAGE', text: 'The northern and southern routes both pass between moving blizzards.' },
-        { badge: 'POLAR WINDS', text: 'Watch the wind shifts and keep the flock out of the red hazard zones.' }
+        { badge: 'FINAL PASSAGE', text: 'The northern and southern routes both pass between moving coastal squalls.' },
+        { badge: 'COASTAL WINDS', text: 'Watch the wind shifts and keep the flock out of the red hazard zones.' }
       ]
     }
   };

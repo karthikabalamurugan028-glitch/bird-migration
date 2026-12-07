@@ -118,7 +118,7 @@
     renderMenuScene(time, dt) {
       this.updateAmbient(dt, 14, -2);
       const ctx = this.ctx;
-      this._beginWorldTransform('morning', time);
+      this._beginWorldTransform('morning');
 
       this._drawEnvironment(ctx, 'morning', time);
 
@@ -140,7 +140,7 @@
       const showHints = options.showHints !== false;
       const hoverWorld = options.hoverWorld || null;
 
-      this._beginWorldTransform(level.theme, time);
+      this._beginWorldTransform(level.theme);
 
       // 1. Background landscape
       this._drawEnvironment(ctx, level.theme, time);
@@ -181,20 +181,24 @@
       this._endWorldTransform();
     }
 
-    _beginWorldTransform(theme, time) {
+    _beginWorldTransform(theme) {
       const ctx = this.ctx;
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       const dusk = theme === 'dusk';
+      const worldTop = (this.offsetY * this.dpr) / this.canvas.height;
+      const worldBottom = ((this.offsetY + WORLD_H * this.scale) * this.dpr) / this.canvas.height;
       const letterbox = ctx.createLinearGradient(0, 0, 0, this.canvas.height);
       if (dusk) {
-        letterbox.addColorStop(0, '#314765');
-        letterbox.addColorStop(0.72, '#c98773');
-        letterbox.addColorStop(1, '#344c45');
+        letterbox.addColorStop(0, '#243c5c');
+        letterbox.addColorStop(worldTop, '#243c5c');
+        letterbox.addColorStop(worldBottom, '#29463f');
+        letterbox.addColorStop(1, '#29463f');
       } else {
-        letterbox.addColorStop(0, '#70bce0');
-        letterbox.addColorStop(0.72, '#e8d2ac');
-        letterbox.addColorStop(1, '#446e58');
+        letterbox.addColorStop(0, '#58add7');
+        letterbox.addColorStop(worldTop, '#58add7');
+        letterbox.addColorStop(worldBottom, '#315f49');
+        letterbox.addColorStop(1, '#315f49');
       }
       ctx.fillStyle = letterbox;
       ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
@@ -384,25 +388,37 @@
       }
 
       // Layered tree lines with individually swaying crowns.
-      const treePositions = [12, 54, 98, 145, 190, 235, 278, 324, 375, 431, 482, 535, 1035, 1082, 1128, 1172, 1218, 1265];
+      const treePositions = [18, 72, 126, 180, 234, 288, 342, 396, 450, 504, 558, 612, 666, 720, 774, 828, 882, 936, 990, 1044, 1098, 1152, 1206, 1260];
       for (let i = 0; i < treePositions.length; i++) {
         const tx = treePositions[i];
-        const depth = i < 6 || i > 11 ? 1 : 0.72;
-        const th = (48 + (i % 4) * 12) * depth;
-        const sway = Math.sin(time * 1.15 + i * 0.9) * (1.5 + depth);
-        ctx.fillStyle = i % 2 === 0
+        const depth = 0.72 + (i % 3) * 0.14;
+        const th = 46 + (i % 4) * 12;
+        const sway = Math.sin(time * 1.15 + i * 0.9) * (1.2 + depth);
+        const foliage = i % 2 === 0
           ? (isDusk ? '#29463f' : '#315f49')
           : (isDusk ? '#38584b' : '#3b704e');
+        ctx.fillStyle = isDusk ? 'rgba(48, 57, 48, 0.75)' : 'rgba(92, 83, 55, 0.48)';
+        ctx.fillRect(tx - 2, 720 - th * 0.35, 4, th * 0.42);
+        ctx.fillStyle = foliage;
+        if (i % 3 === 0) {
+          ctx.beginPath();
+          ctx.moveTo(tx + sway, 720 - th);
+          ctx.lineTo(tx - 20 * depth, 720 - th * 0.42);
+          ctx.lineTo(tx + 20 * depth, 720 - th * 0.42);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(tx + sway, 720 - th * 0.7);
+          ctx.lineTo(tx - 16 * depth, 720 - th * 0.2);
+          ctx.lineTo(tx + 16 * depth, 720 - th * 0.2);
+          ctx.closePath();
+          ctx.fill();
+          continue;
+        }
         ctx.beginPath();
-        ctx.moveTo(tx + sway, 720 - th);
-        ctx.lineTo(tx - 19 * depth, 720);
-        ctx.lineTo(tx + 20 * depth, 720);
-        ctx.closePath();
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(tx + sway, 720 - th);
-        ctx.lineTo(tx - 13 * depth, 720 - th * 0.42);
-        ctx.lineTo(tx + 13 * depth, 720 - th * 0.42);
+        ctx.ellipse(tx + sway, 720 - th * 0.64, 15 * depth, 17 * depth, 0, 0, Math.PI * 2);
+        ctx.ellipse(tx + sway - 10 * depth, 720 - th * 0.46, 12 * depth, 14 * depth, 0, 0, Math.PI * 2);
+        ctx.ellipse(tx + sway + 10 * depth, 720 - th * 0.46, 12 * depth, 14 * depth, 0, 0, Math.PI * 2);
         ctx.closePath();
         ctx.fill();
       }

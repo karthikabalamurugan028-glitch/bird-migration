@@ -4,10 +4,41 @@
 (function () {
   'use strict';
 
+  const canvas = document.getElementById('game-canvas');
+  const dependencies = {
+    GameStorage: './js/storage.js',
+    SoundEngine: './js/audio.js',
+    LevelManager: './js/levels.js',
+    BirdCatalog: './js/birds.js',
+    FlockSystem: './js/flock.js',
+    GameRenderer: './js/renderer.js'
+  };
+  const missingDependencies = Object.entries(dependencies)
+    .filter(([name]) => !window[name])
+    .map(([name, path]) => name + ' (' + path + ')');
+  const canvasAvailable = canvas && typeof canvas.getContext === 'function' && canvas.getContext('2d');
+
+  if (!canvas || !canvasAvailable || missingDependencies.length) {
+    const details = [];
+    if (!canvas) details.push('The game canvas (#game-canvas) is missing.');
+    else if (!canvasAvailable) details.push('This browser could not create a 2D canvas context.');
+    if (missingDependencies.length) details.push('Check these game scripts: ' + missingDependencies.join(', ') + '.');
+
+    const errorPanel = document.createElement('main');
+    errorPanel.className = 'startup-error';
+    errorPanel.setAttribute('role', 'alert');
+    const heading = document.createElement('h1');
+    heading.textContent = 'Bird Migration could not start';
+    const message = document.createElement('p');
+    message.textContent = details.join(' ');
+    errorPanel.append(heading, message);
+    document.body.replaceChildren(errorPanel);
+    throw new Error('Bird Migration could not start: ' + details.join(' '));
+  }
+
   const $ = (id) => document.getElementById(id);
   const screens = ['menu', 'birds', 'instructions', 'levels', 'howto', 'settings', 'credits', 'pause', 'complete', 'gameover', 'victory'];
-  const canvas = $('game-canvas');
-  const renderer = new GameRenderer(canvas);
+  const renderer = new window.GameRenderer(canvas);
   let screenTransitionId = 0;
   const state = {
     screen: 'menu',
@@ -492,9 +523,6 @@
   }
 
   function initialize() {
-    if (!canvas || !window.GameRenderer || !window.LevelManager || !window.FlockSystem || !window.GameStorage || !window.SoundEngine || !window.BirdCatalog) {
-      throw new Error('Bird Migration could not start: a required game script or canvas is missing.');
-    }
     renderer.resize();
     state.settings = state.save.settings;
     state.selectedSpecies = BirdCatalog.getSpecies(state.settings.selectedSpecies).id;

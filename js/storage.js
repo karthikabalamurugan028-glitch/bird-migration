@@ -37,7 +37,8 @@
       sfxEnabled: true,
       musicVolume: 0.65,
       sfxVolume: 0.80,
-      showHints: true
+      showHints: true,
+      selectedSpecies: 'arctic-tern'
     }
   };
 

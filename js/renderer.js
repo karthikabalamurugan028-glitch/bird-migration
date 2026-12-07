@@ -472,15 +472,17 @@
       for (let layer = 0; layer < layers.length; layer++) {
         const row = layers[layer];
         const step = layer === 0 ? 34 : 29;
+        const drift = (time * (layer + 1) * 1.2) % step;
         let index = 0;
-        for (let x = -24; x < WORLD_W + 36; x += step, index++) {
+        for (let x = -24 - drift; x < WORLD_W + 36; x += step, index++) {
           const height = row.height * (0.66 + ((index * 7) % 9) / 18);
           const width = step * (0.72 + (index % 3) * 0.14);
           const sway = Math.sin(time * (0.42 + layer * 0.12) + index * 0.8) * row.sway;
-          const crownY = row.base - height;
+          const base = row.base + Math.sin(index * 0.91 + layer * 2) * 13;
+          const crownY = base - height;
 
           ctx.fillStyle = row.color;
-          ctx.fillRect(x + sway - 2, crownY + height * 0.4, 4, height * 0.62);
+          ctx.fillRect(x + sway - 2, crownY + height * 0.4, 4, base - crownY - height * 0.4);
           ctx.fillStyle = index % 4 === 0 ? row.crown : row.color;
           ctx.beginPath();
           ctx.ellipse(x + sway, crownY + height * 0.48, width * 0.56, height * 0.46, 0, 0, Math.PI * 2);

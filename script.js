@@ -5,9 +5,10 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const screens = ['menu', 'levels', 'howto', 'settings', 'credits', 'pause', 'complete', 'gameover', 'victory'];
+  const screens = ['menu', 'birds', 'instructions', 'levels', 'howto', 'settings', 'credits', 'pause', 'complete', 'gameover', 'victory'];
   const canvas = $('game-canvas');
   const renderer = new GameRenderer(canvas);
+  let screenTransitionId = 0;
   const state = {
     screen: 'menu',
     returnScreen: 'menu',
@@ -23,16 +24,29 @@
     draggedWaypoint: -1,
     settings: GameStorage.load().settings,
     save: GameStorage.load(),
-    lastWindPhase: -1
+    lastWindPhase: -1,
+    selectedSpecies: 'arctic-tern',
+    pendingBirdLevel: null,
+    birdReturnScreen: 'menu',
+    instructionsReturnScreen: 'menu'
   };
 
   function showScreen(name) {
-    state.screen = name;
-    for (const screen of screens) {
-      const element = $('screen-' + screen);
-      if (element) element.classList.toggle('hidden', screen !== name);
-    }
-    $('hud-overlay').classList.toggle('hidden', name !== 'gameplay');
+    const transitionId = ++screenTransitionId;
+    const curtain = $('transition-curtain');
+    curtain.classList.add('active');
+    window.setTimeout(() => {
+      if (transitionId !== screenTransitionId) return;
+      state.screen = name;
+      for (const screen of screens) {
+        const element = $('screen-' + screen);
+        if (element) element.classList.toggle('hidden', screen !== name);
+      }
+      $('hud-overlay').classList.toggle('hidden', name !== 'gameplay');
+      window.requestAnimationFrame(() => {
+        if (transitionId === screenTransitionId) curtain.classList.remove('active');
+      });
+    }, 110);
   }
 
   function formatTime(seconds) {
@@ -99,20 +113,94 @@
     banner.classList.remove('hidden');
   }
 
-  function beginLevel(levelId) {
-    unlockAudio();
-    SoundEngine.startMusic();
+  function renderBirdSelection() {
+    const species = BirdCatalog.getSpecies(state.selectedSpecies);
+    $('bird-selection-summary').textContent = species.name + ' selected for your flock';
+    document.querySelectorAll('.bird-choice').forEach(button => {
+      const selected = button.dataset.speciesId === species.id;
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  }
+
+  function createBirdSelectionCards() {
+    const grid = $('bird-selection-grid');
+    for (const species of BirdCatalog.SPECIES) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'bird-choice';
+      button.dataset.speciesId = species.id;
+      button.setAttribute('aria-pressed', 'false');
+
+      const preview = document.createElement('canvas');
+      preview.className = 'bird-preview';
+      preview.width = 300;
+      preview.height = 110;
+      preview.setAttribute('aria-hidden', 'true');
+      renderer.renderBirdPortrait(preview, species.id);
+
+      const name = document.createElement('span');
+      name.className = 'bird-choice-name';
+      name.textContent = species.name;
+
+      const scientificName = document.createElement('span');
+      scientificName.className = 'bird-choice-scientific';
+      scientificName.textContent = species.scientificName;
+
+      const description = document.createElement('span');
+      description.className = 'bird-choice-description';
+      description.textContent = species.description;
+
+      button.append(preview, name, scientificName, description);
+      button.addEventListener('click', () => {
+        state.selectedSpecies = species.id;
+        state.save = GameStorage.updateSettings({ selectedSpecies: species.id });
+        state.settings = state.save.settings;
+        renderBirdSelection();
+      });
+      grid.appendChild(button);
+    }
+    renderBirdSelection();
+  }
+
+  function openBirdSelection(levelId, returnScreen) {
+    state.pendingBirdLevel = levelId;
+    state.birdReturnScreen = returnScreen;
+    renderBirdSelection();
+    showScreen('birds');
+  }
+
+  function beginLevel(levelId, returnScreen = 'menu') {
     state.levelId = Math.max(1, Math.min(4, Number(levelId) || 1));
     state.level = LevelManager.createLevelInstance(state.levelId);
-    state.flock = new FlockSystem.BirdFlock(state.level.start.x, state.level.start.y, state.level.start.angle);
+    state.flock = new FlockSystem.BirdFlock(
+      state.level.start.x,
+      state.level.start.y,
+      state.level.start.angle,
+      state.selectedSpecies
+    );
     state.elapsed = 0;
     state.score = 0;
-    state.running = true;
+    state.running = false;
     state.tutorialIndex = 0;
     state.lastWindPhase = -1;
     state.hoverWorld = null;
+    state.pendingGameOver = false;
+    state.instructionsReturnScreen = returnScreen;
     renderer.clearFloatingTexts();
     $('weather-toast').classList.add('hidden');
+    $('briefing-title').textContent = 'Level ' + state.levelId + ' · ' + state.level.name;
+    $('briefing-objective').textContent = state.level.objective;
+    $('briefing-tip').textContent = state.level.tutorialSteps[0].text;
+    showScreen('instructions');
+  }
+
+  function startPreparedLevel() {
+    if (!state.level || !state.flock) return;
+    unlockAudio();
+    SoundEngine.startMusic();
+    state.running = true;
+    state.lastFrame = performance.now();
     showScreen('gameplay');
     showTutorialStep();
     updateHud();
@@ -235,8 +323,9 @@
   }
 
   function bindEvents() {
-    $('btn-start-game').addEventListener('click', () => beginLevel(state.save.unlockedLevel));
+    $('btn-start-game').addEventListener('click', () => beginLevel(state.save.unlockedLevel, 'menu'));
     $('btn-level-select').addEventListener('click', () => { refreshLevelCards(); showScreen('levels'); });
+    $('btn-bird-select').addEventListener('click', () => openBirdSelection(null, 'menu'));
     $('btn-how-to-play').addEventListener('click', () => showScreen('howto'));
     $('btn-settings').addEventListener('click', openSettings);
     $('btn-credits').addEventListener('click', () => showScreen('credits'));
@@ -251,12 +340,32 @@
     for (let id = 1; id <= 4; id++) {
       const button = $('btn-play-level-' + id);
       if (button) button.addEventListener('click', () => {
-        if (id <= GameStorage.load().unlockedLevel) beginLevel(id);
+        if (id <= GameStorage.load().unlockedLevel) openBirdSelection(id, 'levels');
       });
     }
 
     document.querySelectorAll('[data-nav="menu"]').forEach(button => button.addEventListener('click', leaveToMenu));
-    $('btn-howto-start').addEventListener('click', () => beginLevel(1));
+    $('btn-bird-close').addEventListener('click', () => {
+      state.pendingBirdLevel = null;
+      showScreen(state.birdReturnScreen);
+    });
+    $('btn-bird-back').addEventListener('click', () => {
+      state.pendingBirdLevel = null;
+      showScreen(state.birdReturnScreen);
+    });
+    $('btn-bird-continue').addEventListener('click', () => {
+      if (state.pendingBirdLevel !== null) {
+        const levelId = state.pendingBirdLevel;
+        const returnScreen = state.birdReturnScreen;
+        state.pendingBirdLevel = null;
+        beginLevel(levelId, returnScreen);
+      } else {
+        showScreen(state.birdReturnScreen);
+      }
+    });
+    $('btn-instructions-back').addEventListener('click', () => showScreen(state.instructionsReturnScreen));
+    $('btn-instructions-start').addEventListener('click', startPreparedLevel);
+    $('btn-howto-start').addEventListener('click', () => beginLevel(1, 'howto'));
     $('btn-settings-close').addEventListener('click', () => showScreen(state.returnScreen));
     $('btn-settings-done').addEventListener('click', () => {
       updateSettingsFromControls();
@@ -269,12 +378,14 @@
     $('btn-reset-save').addEventListener('click', () => {
       state.save = GameStorage.resetAll();
       state.settings = state.save.settings;
+      state.selectedSpecies = BirdCatalog.getSpecies(state.settings.selectedSpecies).id;
       $('toggle-music').checked = state.settings.musicEnabled;
       $('range-music').value = Math.round(state.settings.musicVolume * 100);
       $('toggle-sfx').checked = state.settings.sfxEnabled;
       $('range-sfx').value = Math.round(state.settings.sfxVolume * 100);
       $('toggle-hints').checked = state.settings.showHints;
       refreshLevelCards();
+      renderBirdSelection();
       SoundEngine.applySettings(state.settings);
       updateSoundButtons();
     });
@@ -292,19 +403,19 @@
       showTutorialStep();
     });
     $('btn-resume').addEventListener('click', resumeGame);
-    $('btn-pause-restart').addEventListener('click', () => beginLevel(state.levelId));
+    $('btn-pause-restart').addEventListener('click', () => beginLevel(state.levelId, 'pause'));
     $('btn-pause-settings').addEventListener('click', openSettings);
     $('btn-pause-levels').addEventListener('click', () => { refreshLevelCards(); showScreen('levels'); });
     $('btn-pause-menu').addEventListener('click', leaveToMenu);
-    $('btn-complete-replay').addEventListener('click', () => beginLevel(state.levelId));
+    $('btn-complete-replay').addEventListener('click', () => beginLevel(state.levelId, 'complete'));
     $('btn-next-level').addEventListener('click', () => {
-      if (state.levelId < 4) beginLevel(state.levelId + 1);
+      if (state.levelId < 4) beginLevel(state.levelId + 1, 'complete');
     });
     $('btn-gameover-menu').addEventListener('click', leaveToMenu);
-    $('btn-gameover-retry').addEventListener('click', () => beginLevel(state.levelId));
+    $('btn-gameover-retry').addEventListener('click', () => beginLevel(state.levelId, 'gameover'));
     $('btn-victory-menu').addEventListener('click', leaveToMenu);
     $('btn-victory-levels').addEventListener('click', () => { refreshLevelCards(); showScreen('levels'); });
-    $('btn-victory-replay').addEventListener('click', () => beginLevel(1));
+    $('btn-victory-replay').addEventListener('click', () => beginLevel(1, 'victory'));
 
     canvas.addEventListener('pointerdown', handleCanvasPointerDown);
     canvas.addEventListener('pointermove', event => {
@@ -381,11 +492,12 @@
   }
 
   function initialize() {
-    if (!canvas || !window.GameRenderer || !window.LevelManager || !window.FlockSystem || !window.GameStorage || !window.SoundEngine) {
+    if (!canvas || !window.GameRenderer || !window.LevelManager || !window.FlockSystem || !window.GameStorage || !window.SoundEngine || !window.BirdCatalog) {
       throw new Error('Bird Migration could not start: a required game script or canvas is missing.');
     }
     renderer.resize();
     state.settings = state.save.settings;
+    state.selectedSpecies = BirdCatalog.getSpecies(state.settings.selectedSpecies).id;
     $('toggle-music').checked = state.settings.musicEnabled;
     $('range-music').value = Math.round(state.settings.musicVolume * 100);
     $('toggle-sfx').checked = state.settings.sfxEnabled;
@@ -393,6 +505,7 @@
     $('toggle-hints').checked = state.settings.showHints;
     updateSoundButtons();
     refreshLevelCards();
+    createBirdSelectionCards();
     bindEvents();
     showScreen('menu');
     requestAnimationFrame(frame);

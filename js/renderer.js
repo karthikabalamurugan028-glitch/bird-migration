@@ -107,7 +107,7 @@
     renderMenuScene(time, dt) {
       this.updateAmbient(dt, 14, -2);
       const ctx = this.ctx;
-      this._beginWorldTransform();
+      this._beginWorldTransform('morning', time);
 
       this._drawEnvironment(ctx, 'morning', time);
 
@@ -118,7 +118,7 @@
         const mb = this.menuBirds[i];
         const bx = ((mb.x + driftX) % (WORLD_W + 320)) - 160;
         const by = mb.y + bobY + Math.sin(time * 1.5 + i) * 4;
-        this._drawBird(ctx, bx, by, 0.04, mb.phase + time * 8.5, mb.scale, i === 0, 100, 0);
+        this._drawBird(ctx, bx, by, 0.04, mb.phase + time * 8.5, mb.scale, i === 0, 100, 0, i);
       }
 
       this._endWorldTransform();
@@ -129,7 +129,7 @@
       const showHints = options.showHints !== false;
       const hoverWorld = options.hoverWorld || null;
 
-      this._beginWorldTransform();
+      this._beginWorldTransform(level.theme, time);
 
       // 1. Background landscape
       this._drawEnvironment(ctx, level.theme, time);
@@ -170,11 +170,28 @@
       this._endWorldTransform();
     }
 
-    _beginWorldTransform() {
+    _beginWorldTransform(theme, time) {
       const ctx = this.ctx;
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = '#152b3c';
+      const dusk = theme === 'dusk';
+      const letterbox = ctx.createLinearGradient(0, 0, 0, this.canvas.height);
+      if (dusk) {
+        letterbox.addColorStop(0, '#314765');
+        letterbox.addColorStop(0.72, '#c98773');
+        letterbox.addColorStop(1, '#344c45');
+      } else {
+        letterbox.addColorStop(0, '#70bce0');
+        letterbox.addColorStop(0.72, '#e8d2ac');
+        letterbox.addColorStop(1, '#446e58');
+      }
+      ctx.fillStyle = letterbox;
+      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      const glowX = this.canvas.width * (dusk ? 0.76 : 0.23);
+      const glow = ctx.createRadialGradient(glowX, this.canvas.height * 0.43, 4, glowX, this.canvas.height * 0.43, this.canvas.height * 0.62);
+      glow.addColorStop(0, dusk ? 'rgba(255, 190, 132, 0.22)' : 'rgba(255, 242, 195, 0.3)');
+      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = glow;
       ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
       ctx.setTransform(

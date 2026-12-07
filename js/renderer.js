@@ -7,18 +7,6 @@
 
   const WORLD_W = 1280;
   const WORLD_H = 720;
-  const BIRD_PLUMAGES = [
-    { body: '#dce7dc', wing: '#263f4c', feather: '#7fa38f', crown: '#8b573b', beak: '#d99448' },
-    { body: '#e8d1a6', wing: '#73594b', feather: '#b9865c', crown: '#eee1c3', beak: '#bd7045' },
-    { body: '#c9d8d1', wing: '#354f55', feather: '#819990', crown: '#bb7548', beak: '#dba351' },
-    { body: '#d9c8a9', wing: '#3e5361', feather: '#718797', crown: '#b28b52', beak: '#c77a46' },
-    { body: '#e6d9c4', wing: '#53664f', feather: '#9eaa78', crown: '#a65e43', beak: '#d7a353' },
-    { body: '#d2ded7', wing: '#455d70', feather: '#859ab1', crown: '#bd7950', beak: '#d59a4c' },
-    { body: '#e2c7a6', wing: '#634f4d', feather: '#aa7864', crown: '#e1b45e', beak: '#c87943' },
-    { body: '#d8e2d8', wing: '#3a514d', feather: '#829d80', crown: '#a76448', beak: '#d39a50' },
-    { body: '#e8d7b6', wing: '#4d6170', feather: '#8497a4', crown: '#b36d45', beak: '#d4954d' }
-  ];
-
   class GameRenderer {
     constructor(canvas) {
       this.canvas = canvas;
@@ -129,10 +117,21 @@
         const mb = this.menuBirds[i];
         const bx = ((mb.x + driftX) % (WORLD_W + 320)) - 160;
         const by = mb.y + bobY + Math.sin(time * 1.5 + i) * 4;
-        this._drawBird(ctx, bx, by, 0.04, mb.phase + time * 8.5, mb.scale, i === 0, 100, 0, i);
+        const species = global.BirdCatalog.SPECIES[i % global.BirdCatalog.SPECIES.length];
+        this._drawBird(ctx, bx, by, 0.04, mb.phase + time * 8.5, mb.scale, i === 0, 100, 0, species.id);
       }
 
       this._endWorldTransform();
+    }
+
+    renderBirdPortrait(canvas, speciesId) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(canvas.width * 0.5, canvas.height * 0.58);
+      ctx.scale(2.15, 2.15);
+      this._drawBird(ctx, 0, 0, -0.06, 0.8, 1, true, 100, 0, speciesId);
+      ctx.restore();
     }
 
     renderGameplay(level, flock, time, options = {}) {
@@ -864,11 +863,11 @@
       // Draw birds (followers first, leader on top)
       for (const bird of flock.birds) {
         if (!bird.active || bird.isLeader) continue;
-        this._drawBird(ctx, bird.x, bird.y, bird.angle, bird.wingPhase, bird.scale, false, bird.stamina, bird.hitFlash, bird.id);
+        this._drawBird(ctx, bird.x, bird.y, bird.angle, bird.wingPhase, bird.scale, false, bird.stamina, bird.hitFlash, bird.speciesId);
       }
       const leader = flock.leader;
       if (leader && leader.active) {
-        this._drawBird(ctx, leader.x, leader.y, leader.angle, leader.wingPhase, leader.scale, true, leader.stamina, leader.hitFlash, leader.id);
+        this._drawBird(ctx, leader.x, leader.y, leader.angle, leader.wingPhase, leader.scale, true, leader.stamina, leader.hitFlash, leader.speciesId);
       }
 
       // Draw stray feathers
@@ -885,123 +884,288 @@
       }
     }
 
-    _drawBird(ctx, x, y, angle, wingPhase, scale, isLeader, stamina, hitFlash, variation = 0) {
+    _drawBird(ctx, x, y, angle, wingPhase, scale, isLeader, stamina, hitFlash, speciesId = 'arctic-tern') {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
       ctx.scale(scale, scale);
 
-      const plumage = BIRD_PLUMAGES[variation % BIRD_PLUMAGES.length];
+      const species = global.BirdCatalog.getSpecies(speciesId);
+      const flap = Math.sin(wingPhase);
+      const bodyColor = hitFlash > 0.25 ? '#d96e5c' : species.body;
+      const wingColor = hitFlash > 0.25 ? '#a64c43' : species.wing;
+      const featherColor = hitFlash > 0.25 ? '#e79a7f' : species.feather;
 
       if (isLeader) {
-        ctx.fillStyle = 'rgba(255, 226, 155, 0.2)';
+        ctx.fillStyle = 'rgba(255, 226, 155, 0.22)';
         ctx.beginPath();
-        ctx.ellipse(-1, 0, 19, 13, 0, 0, Math.PI * 2);
+        ctx.ellipse(-1, 0, 25, 16, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      const flap = Math.sin(wingPhase);
-      const bodyColor = hitFlash > 0.25 ? '#e17d69' : (isLeader ? '#f0dfb8' : plumage.body);
-      const wingColor = hitFlash > 0.25 ? '#a64c43' : (isLeader ? '#9a653e' : plumage.wing);
-
-      // Fan-shaped tail feathers and the far wing sit behind the body.
-      ctx.fillStyle = hitFlash > 0.25 ? '#a64c43' : plumage.feather;
-      ctx.beginPath();
-      ctx.moveTo(-7, -1);
-      ctx.quadraticCurveTo(-18, -8, -24, -10);
-      ctx.quadraticCurveTo(-21, -3, -11, 0);
-      ctx.quadraticCurveTo(-21, 3, -24, 10);
-      ctx.quadraticCurveTo(-17, 7, -7, 1);
-      ctx.closePath();
-      ctx.fill();
-
-      for (const side of [-1, 1]) {
+      const drawWing = (side, span, length, color, detail, shape) => {
         ctx.save();
-        ctx.translate(-2, 0);
+        ctx.translate(-2, side * 0.5);
         ctx.scale(1, side);
-        ctx.rotate(0.12 + flap * 0.42);
-        ctx.fillStyle = wingColor;
+        ctx.rotate(-0.15 - flap * (shape === 'broad' ? 0.38 : 0.5));
+        const wingGrad = ctx.createLinearGradient(-span, -length, 2, 0);
+        wingGrad.addColorStop(0, color);
+        wingGrad.addColorStop(1, featherColor);
+        ctx.fillStyle = wingGrad;
         ctx.beginPath();
-        ctx.moveTo(1, -1);
-        ctx.quadraticCurveTo(-3, -8, -15, -23);
-        ctx.quadraticCurveTo(-16, -14, -13, -9);
-        ctx.lineTo(-20, -16);
-        ctx.quadraticCurveTo(-18, -8, -12, -5);
-        ctx.lineTo(-18, -10);
-        ctx.quadraticCurveTo(-15, -3, -7, 1);
+        ctx.moveTo(3, -1);
+        ctx.quadraticCurveTo(-span * 0.12, -length * 0.3, -span * 0.62, -length);
+        if (shape === 'rounded') {
+          ctx.quadraticCurveTo(-span * 0.82, -length * 0.86, -span * 0.65, -length * 0.52);
+          ctx.quadraticCurveTo(-span * 0.98, -length * 0.64, -span * 0.72, -length * 0.33);
+        } else {
+          ctx.lineTo(-span * 0.9, -length * 0.67);
+          ctx.quadraticCurveTo(-span * 0.82, -length * 0.39, -span * 0.56, -length * 0.34);
+          ctx.lineTo(-span * 0.92, -length * 0.45);
+          ctx.quadraticCurveTo(-span * 0.77, -length * 0.2, -span * 0.43, -length * 0.12);
+        }
+        ctx.quadraticCurveTo(-span * 0.38, -length * 0.08, -span * 0.17, 2);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = hitFlash > 0.25 ? '#d28673' : plumage.feather;
-        ctx.lineWidth = 0.8;
-        ctx.globalAlpha = 0.78;
+        ctx.strokeStyle = detail;
+        ctx.lineWidth = 0.9;
+        ctx.globalAlpha = 0.75;
         ctx.beginPath();
-        ctx.moveTo(-4, -3);
-        ctx.quadraticCurveTo(-10, -10, -15, -20);
-        ctx.moveTo(-8, -3);
-        ctx.lineTo(-17, -12);
+        ctx.moveTo(-span * 0.15, -length * 0.08);
+        ctx.quadraticCurveTo(-span * 0.4, -length * 0.38, -span * 0.62, -length * 0.83);
+        ctx.moveTo(-span * 0.26, -length * 0.04);
+        ctx.lineTo(-span * 0.82, -length * 0.54);
+        ctx.moveTo(-span * 0.38, -length * 0.01);
+        ctx.lineTo(-span * 0.76, -length * 0.28);
         ctx.stroke();
         ctx.restore();
+      };
+
+      const drawBody = (rx, ry, color = bodyColor) => {
+        const bodyGrad = ctx.createLinearGradient(-rx, -ry, rx, ry);
+        bodyGrad.addColorStop(0, color);
+        bodyGrad.addColorStop(1, featherColor);
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      const drawEye = (x, y, radius = 1.15) => {
+        ctx.fillStyle = species.eye;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.beginPath();
+        ctx.arc(x + 0.28, y - 0.28, radius * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      const drawTail = (length, width, color = featherColor) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(-7, -1);
+        ctx.quadraticCurveTo(-length * 0.62, -width * 0.72, -length, -width);
+        ctx.lineTo(-length * 0.7, 0);
+        ctx.quadraticCurveTo(-length, width * 0.9, -length * 0.83, width);
+        ctx.quadraticCurveTo(-length * 0.38, width * 0.35, -7, 1);
+        ctx.closePath();
+        ctx.fill();
+      };
+      const drawLegs = (color, length, spread = 4) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.3;
+        ctx.lineCap = 'round';
+        for (const y of [-1, 2]) {
+          ctx.beginPath();
+          ctx.moveTo(-3, y + 3);
+          ctx.lineTo(-length * 0.55, y + length);
+          ctx.lineTo(-length, y + length + 1);
+          ctx.moveTo(-length * 0.55, y + length);
+          ctx.lineTo(-length * 0.48 - spread, y + length + 3);
+          ctx.stroke();
+        }
+      };
+
+      switch (species.id) {
+        case 'flamingo':
+          drawLegs(species.accent, 15, 2);
+          drawWing(1, 25, 22, wingColor, species.accent, 'broad');
+          drawWing(-1, 23, 19, wingColor, species.accent, 'broad');
+          drawBody(12, 5.3);
+          ctx.fillStyle = featherColor;
+          ctx.beginPath();
+          ctx.moveTo(4, -2);
+          ctx.bezierCurveTo(8, -9, 6, -15, 13, -16);
+          ctx.lineTo(15, -13);
+          ctx.bezierCurveTo(10, -12, 13, -7, 8, -1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath();
+          ctx.ellipse(15, -15, 3.2, 2.5, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = species.beak;
+          ctx.beginPath();
+          ctx.moveTo(17, -15);
+          ctx.lineTo(22, -13.8);
+          ctx.lineTo(19.2, -11);
+          ctx.lineTo(17.2, -12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#352a27';
+          ctx.beginPath();
+          ctx.moveTo(20, -14.4);
+          ctx.lineTo(22, -13.8);
+          ctx.lineTo(19.2, -11);
+          ctx.lineTo(18.5, -12.1);
+          ctx.closePath();
+          ctx.fill();
+          drawEye(15.7, -15.7, 0.72);
+          break;
+
+        case 'blue-jay':
+          drawTail(23, 7, wingColor);
+          drawWing(1, 28, 22, wingColor, '#e8eef0', 'pointed');
+          drawWing(-1, 26, 20, wingColor, '#e8eef0', 'pointed');
+          drawBody(12, 5.3);
+          ctx.fillStyle = '#e8eef0';
+          ctx.beginPath();
+          ctx.ellipse(3, 2.4, 6.4, 2.4, 0.08, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = species.accent;
+          ctx.beginPath();
+          ctx.moveTo(2, -3);
+          ctx.lineTo(7, -13);
+          ctx.lineTo(9, -5);
+          ctx.lineTo(13, -8);
+          ctx.lineTo(12, -2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#f1eee5';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-12, -1);
+          ctx.quadraticCurveTo(-4, -5, 5, -2);
+          ctx.stroke();
+          ctx.fillStyle = species.beak;
+          ctx.beginPath();
+          ctx.moveTo(10, -3);
+          ctx.lineTo(16, -1.5);
+          ctx.lineTo(10, 0);
+          ctx.closePath();
+          ctx.fill();
+          drawEye(8, -3.1);
+          break;
+
+        case 'golden-eagle':
+          drawTail(17, 7, wingColor);
+          drawWing(1, 34, 30, wingColor, species.feather, 'pointed');
+          drawWing(-1, 31, 27, wingColor, species.feather, 'pointed');
+          drawBody(14, 7.4);
+          ctx.fillStyle = species.accent;
+          ctx.beginPath();
+          ctx.ellipse(7, -3, 5, 4.5, -0.2, Math.PI, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = species.beak;
+          ctx.beginPath();
+          ctx.moveTo(11, -3);
+          ctx.quadraticCurveTo(16, -2, 17, 0);
+          ctx.quadraticCurveTo(14, 1, 13, 3);
+          ctx.lineTo(12, 0);
+          ctx.closePath();
+          ctx.fill();
+          drawLegs(species.accent, 5, 3);
+          ctx.strokeStyle = species.beak;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(-5, 5);
+          ctx.lineTo(-7, 9);
+          ctx.lineTo(-4, 8);
+          ctx.moveTo(1, 6);
+          ctx.lineTo(-1, 10);
+          ctx.lineTo(2, 9);
+          ctx.stroke();
+          drawEye(9, -3.1, 1.25);
+          break;
+
+        case 'snowy-owl':
+          drawTail(13, 6, featherColor);
+          drawWing(1, 25, 22, wingColor, '#f3f0e7', 'rounded');
+          drawWing(-1, 24, 20, wingColor, '#f3f0e7', 'rounded');
+          drawBody(10.5, 8.5);
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath();
+          ctx.arc(5, -3.5, 6.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = species.feather;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(5, -3.5, 4.5, 0, Math.PI * 2);
+          ctx.stroke();
+          for (const spot of [[-5, -2], [-2, 2], [1, -5], [2, 4], [9, 3]]) {
+            ctx.fillStyle = species.feather;
+            ctx.beginPath();
+            ctx.ellipse(spot[0], spot[1], 1, 1.6, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = species.eye;
+          for (const eyeX of [3.2, 7.2]) {
+            ctx.beginPath();
+            ctx.arc(eyeX, -4, 1.15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = species.beak;
+          ctx.beginPath();
+          ctx.moveTo(5.2, -2.2);
+          ctx.lineTo(6.6, 0);
+          ctx.lineTo(7.5, -2.2);
+          ctx.closePath();
+          ctx.fill();
+          drawLegs(species.accent, 4, 2);
+          break;
+
+        case 'white-stork':
+          drawLegs(species.accent, 19, 3);
+          drawTail(14, 5, species.wing);
+          drawWing(1, 32, 27, wingColor, '#f4f0e6', 'pointed');
+          drawWing(-1, 29, 24, wingColor, '#f4f0e6', 'pointed');
+          drawBody(13, 6.2);
+          ctx.fillStyle = '#f4f0e6';
+          ctx.beginPath();
+          ctx.moveTo(5, -2);
+          ctx.bezierCurveTo(9, -7, 9, -13, 14, -13);
+          ctx.lineTo(15, -10);
+          ctx.bezierCurveTo(11, -9, 13, -5, 9, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = species.beak;
+          ctx.beginPath();
+          ctx.moveTo(14, -13);
+          ctx.lineTo(23, -12);
+          ctx.lineTo(15, -10);
+          ctx.closePath();
+          ctx.fill();
+          drawEye(13.5, -13.2, 0.75);
+          break;
+
+        default:
+          drawTail(20, 6, species.accent);
+          drawWing(1, 26, 24, wingColor, '#f7f0e2', 'pointed');
+          drawWing(-1, 24, 22, wingColor, '#f7f0e2', 'pointed');
+          drawBody(12, 5.2);
+          ctx.fillStyle = '#202a30';
+          ctx.beginPath();
+          ctx.ellipse(6, -3.6, 4, 2.8, 0, Math.PI, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = species.beak;
+          ctx.beginPath();
+          ctx.moveTo(10, -2);
+          ctx.lineTo(17, 0);
+          ctx.lineTo(10, 0.7);
+          ctx.closePath();
+          ctx.fill();
+          drawEye(8.5, -3);
       }
-
-      // Rounded torso, chest wash, and tucked shoulder.
-      const bodyGrad = ctx.createLinearGradient(-7, -6, 8, 5);
-      bodyGrad.addColorStop(0, isLeader ? '#fff0d3' : '#f3ead6');
-      bodyGrad.addColorStop(0.42, bodyColor);
-      bodyGrad.addColorStop(1, hitFlash > 0.25 ? '#b9554b' : plumage.feather);
-      ctx.fillStyle = bodyGrad;
-      ctx.beginPath();
-      ctx.moveTo(10, -1);
-      ctx.quadraticCurveTo(7, -6, 0, -5);
-      ctx.quadraticCurveTo(-7, -5, -12, -1);
-      ctx.quadraticCurveTo(-8, 2, -3, 4);
-      ctx.quadraticCurveTo(4, 6, 10, 1);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = hitFlash > 0.25 ? '#c06454' : plumage.crown;
-      ctx.beginPath();
-      ctx.ellipse(6, -3.1, 4.2, 3.5, -0.3, Math.PI, Math.PI * 2);
-      ctx.fill();
-
-      // Near wing feathers overlap the back for a layered silhouette.
-      ctx.save();
-      ctx.translate(-2, 0);
-      ctx.rotate(-0.2 - flap * 0.42);
-      ctx.fillStyle = hitFlash > 0.25 ? '#a64c43' : plumage.feather;
-      ctx.beginPath();
-      ctx.moveTo(2, 0);
-      ctx.quadraticCurveTo(-3, -5, -12, -18);
-      ctx.quadraticCurveTo(-13, -11, -10, -7);
-      ctx.lineTo(-17, -12);
-      ctx.quadraticCurveTo(-14, -5, -6, 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 244, 218, 0.45)';
-      ctx.lineWidth = 0.75;
-      ctx.beginPath();
-      ctx.moveTo(-3, -2);
-      ctx.lineTo(-12, -15);
-      ctx.moveTo(-6, -2);
-      ctx.lineTo(-14, -9);
-      ctx.stroke();
-      ctx.restore();
-
-      // Eye and tapered bill finish the natural side profile.
-      ctx.fillStyle = '#f7f1df';
-      ctx.beginPath();
-      ctx.arc(8.1, -2.6, 1.65, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#1c2b31';
-      ctx.beginPath();
-      ctx.arc(8.55, -2.55, 0.75, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = plumage.beak;
-      ctx.beginPath();
-      ctx.moveTo(10, -2);
-      ctx.quadraticCurveTo(14, -1, 17, 0);
-      ctx.quadraticCurveTo(14, 1, 10, 0.5);
-      ctx.closePath();
-      ctx.fill();
 
       // Stamina indicator bar above injured bird
       if (stamina < 95) {

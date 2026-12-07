@@ -4,22 +4,22 @@
    ========================================================= */
 
 :root {
-  --bg-sky: #a8dcfa;
-  --ink-dark: #182b3a;
-  --ink-mid: #3a5468;
-  --ink-light: #627d91;
-  --glass-bg: rgba(250, 253, 255, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.72);
-  --accent-teal: #1b8a78;
-  --accent-teal-hover: #147162;
-  --accent-gold: #f0a52b;
-  --accent-amber: #e67e22;
+  --bg-sky: #91c6d4;
+  --ink-dark: #20352f;
+  --ink-mid: #52665c;
+  --ink-light: #74867a;
+  --glass-bg: rgba(248, 248, 234, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.78);
+  --accent-teal: #286c52;
+  --accent-teal-hover: #1f5944;
+  --accent-gold: #e0ad58;
+  --accent-amber: #c57d37;
   --accent-danger: #d94848;
-  --accent-safe: #22a06b;
-  --shadow-lg: 0 22px 55px rgba(17, 45, 68, 0.22);
-  --shadow-sm: 0 6px 18px rgba(17, 45, 68, 0.12);
-  --radius-lg: 22px;
-  --radius-md: 14px;
+  --accent-safe: #3b8b5e;
+  --shadow-lg: 0 28px 80px rgba(16, 40, 35, 0.3);
+  --shadow-sm: 0 8px 22px rgba(29, 55, 45, 0.14);
+  --radius-lg: 24px;
+  --radius-md: 13px;
   --radius-pill: 999px;
 }
 
@@ -35,7 +35,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-  background: #1a354b;
+  background: #284c50;
   color: var(--ink-dark);
   user-select: none;
 }
@@ -68,7 +68,7 @@ html, body {
 .transition-curtain {
   position: fixed;
   inset: 0;
-  background: linear-gradient(135deg, #d6f0ff, #fef5df);
+  background: linear-gradient(135deg, #d7eee3, #f6dfb6);
   opacity: 0;
   pointer-events: none;
   z-index: 60;
@@ -90,8 +90,8 @@ html, body {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: radial-gradient(circle at center, rgba(16, 40, 58, 0.14), rgba(14, 34, 52, 0.42));
-  backdrop-filter: blur(4px);
+  background: radial-gradient(circle at center, rgba(19, 40, 35, 0.08), rgba(19, 40, 35, 0.25));
+  backdrop-filter: blur(2px);
   animation: fadeInOverlay 0.28s ease-out;
 }
 
@@ -105,7 +105,7 @@ html, body {
   border: 1.5px solid var(--glass-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px) saturate(1.15);
   padding: 28px 32px;
   max-width: 500px;
   width: 100%;
@@ -136,8 +136,33 @@ html, body {
    MAIN MENU
    ========================================================= */
 .menu-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 92% 5%, rgba(201, 168, 102, 0.2), transparent 38%),
+    linear-gradient(145deg, rgba(29, 62, 54, 0.96), rgba(24, 48, 47, 0.94));
+  border-color: rgba(244, 227, 186, 0.36);
   text-align: center;
-  padding: 36px 34px 30px;
+  padding: 38px 36px 30px;
+  box-shadow: 0 30px 90px rgba(15, 36, 34, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+
+.menu-card::before {
+  content: "";
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  top: -150px;
+  left: -105px;
+  border: 1px solid rgba(238, 216, 165, 0.16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 24px rgba(238, 216, 165, 0.035), 0 0 0 48px rgba(238, 216, 165, 0.025);
+  pointer-events: none;
+}
+
+.menu-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .game-badge {
@@ -145,9 +170,10 @@ html, body {
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: var(--accent-teal);
-  background: rgba(27, 138, 120, 0.12);
-  padding: 6px 14px;
+  color: #e8ca86;
+  background: rgba(235, 212, 157, 0.12);
+  border: 1px solid rgba(235, 212, 157, 0.18);
+  padding: 7px 14px;
   border-radius: var(--radius-pill);
   margin-bottom: 12px;
 }
@@ -156,15 +182,15 @@ html, body {
   font-size: clamp(2rem, 4.5vw, 2.9rem);
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #122b3e;
+  color: #fff7e6;
   line-height: 1.08;
   margin-bottom: 10px;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+  text-shadow: 0 3px 20px rgba(6, 20, 17, 0.36);
 }
 
 .game-subtitle {
   font-size: 0.96rem;
-  color: var(--ink-mid);
+  color: rgba(246, 242, 222, 0.78);
   line-height: 1.5;
   margin-bottom: 24px;
 }
@@ -225,6 +251,37 @@ html, body {
   background: linear-gradient(135deg, #1f9b85, #147465);
   color: #ffffff;
   box-shadow: 0 10px 22px rgba(20, 116, 101, 0.28);
+}
+
+.menu-card .btn-primary {
+  background: linear-gradient(135deg, #e0b768, #bd8742);
+  color: #25382e;
+  box-shadow: 0 10px 24px rgba(10, 25, 20, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.menu-card .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #edc779, #cb9550);
+  box-shadow: 0 13px 28px rgba(10, 25, 20, 0.32);
+}
+
+.menu-card .btn-secondary {
+  background: rgba(255, 255, 255, 0.09);
+  color: #f4f1e4;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+
+.menu-card .btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.menu-card .btn-ghost {
+  color: rgba(246, 242, 222, 0.74);
+}
+
+.menu-card .btn-ghost:hover:not(:disabled) {
+  color: #fff7e6;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -352,23 +409,36 @@ html, body {
   position: relative;
 }
 
+.level-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 78% 28%, rgba(255, 239, 189, 0.85) 0 11px, rgba(255, 239, 189, 0.2) 12px 30px, transparent 31px),
+    linear-gradient(155deg, transparent 54%, rgba(29, 69, 61, 0.34) 55% 100%),
+    linear-gradient(25deg, transparent 48%, rgba(243, 224, 178, 0.25) 49% 100%);
+  pointer-events: none;
+}
+
 .thumb-l1 {
-  background: linear-gradient(135deg, #4cb8e6 0%, #7ad3b8 65%, #f6d388 100%);
+  background: linear-gradient(145deg, #65b9d1 0%, #b8d9c1 58%, #e8c486 100%);
 }
 
 .thumb-l2 {
-  background: linear-gradient(135deg, #35588a 0%, #c86d63 60%, #f0a856 100%);
+  background: linear-gradient(145deg, #435e83 0%, #b87978 58%, #eab477 100%);
 }
 
 .thumb-l3 {
-  background: linear-gradient(135deg, #2f8fa6 0%, #71cbb8 58%, #e8df9b 100%);
+  background: linear-gradient(145deg, #397e91 0%, #8ec7b7 58%, #e5d39a 100%);
 }
 
 .thumb-l4 {
-  background: linear-gradient(135deg, #314a70 0%, #89b7ce 56%, #f0e9d8 100%);
+  background: linear-gradient(145deg, #344966 0%, #829db0 58%, #e6d9c4 100%);
 }
 
 .level-tag {
+  position: relative;
+  z-index: 1;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -378,6 +448,8 @@ html, body {
 }
 
 .level-stars {
+  position: relative;
+  z-index: 1;
   font-size: 1.15rem;
   letter-spacing: 2px;
   color: #ffe07d;
@@ -670,12 +742,12 @@ html, body {
 
 .hud-pill,
 .hud-stat {
-  background: rgba(248, 252, 255, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(10px);
+  background: rgba(24, 48, 43, 0.78);
+  border: 1px solid rgba(242, 235, 209, 0.2);
+  backdrop-filter: blur(14px) saturate(1.12);
   border-radius: 12px;
   padding: 6px 12px;
-  box-shadow: 0 4px 14px rgba(17, 45, 68, 0.12);
+  box-shadow: 0 6px 20px rgba(16, 37, 32, 0.2);
   display: flex;
   flex-direction: column;
 }
@@ -684,20 +756,20 @@ html, body {
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: var(--ink-light);
+  color: rgba(239, 236, 214, 0.68);
 }
 
 .hud-value {
   font-size: 0.86rem;
   font-weight: 800;
-  color: var(--ink-dark);
+  color: #fbf7e9;
   white-space: nowrap;
 }
 
 .hud-value-sm {
   font-size: 0.75rem;
   font-weight: 800;
-  color: var(--accent-teal);
+  color: #e7c476;
 }
 
 .progress-pill {
@@ -715,7 +787,7 @@ html, body {
 .progress-track {
   width: 100%;
   height: 7px;
-  background: rgba(24, 43, 58, 0.12);
+  background: rgba(243, 238, 217, 0.2);
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
@@ -723,7 +795,7 @@ html, body {
 .progress-fill {
   width: 0%;
   height: 100%;
-  background: linear-gradient(90deg, #25b096, #f0a52b);
+  background: linear-gradient(90deg, #81c197, #e5bc69);
   border-radius: var(--radius-pill);
   transition: width 0.18s ease-out;
 }
@@ -765,20 +837,20 @@ html, body {
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  background: rgba(248, 252, 255, 0.88);
-  color: var(--ink-dark);
+  border: 1px solid rgba(242, 235, 209, 0.25);
+  background: rgba(24, 48, 43, 0.82);
+  color: #fbf7e9;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(17, 45, 68, 0.12);
+  box-shadow: 0 6px 18px rgba(16, 37, 32, 0.22);
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
 .hud-icon-btn:hover {
   transform: translateY(-1px);
-  background: #ffffff;
+  background: rgba(44, 80, 68, 0.95);
 }
 
 .hud-icon-btn.primary-icon {

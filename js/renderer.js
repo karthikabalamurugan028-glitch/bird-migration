@@ -216,43 +216,43 @@
     _drawEnvironment(ctx, theme, time) {
       const isDusk = theme === 'dusk';
 
-      // Sky gradient
+      // Wide sky with soft horizon light
       const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
       if (isDusk) {
-        skyGrad.addColorStop(0, '#2a4a78');
-        skyGrad.addColorStop(0.45, '#7e6b8f');
-        skyGrad.addColorStop(0.78, '#e3966e');
-        skyGrad.addColorStop(1, '#f7cf86');
+        skyGrad.addColorStop(0, '#243c5c');
+        skyGrad.addColorStop(0.38, '#637a9a');
+        skyGrad.addColorStop(0.7, '#c88d8a');
+        skyGrad.addColorStop(1, '#f2c38a');
       } else {
-        skyGrad.addColorStop(0, '#5bb7eb');
-        skyGrad.addColorStop(0.5, '#9cd9f8');
-        skyGrad.addColorStop(0.85, '#dff4ea');
-        skyGrad.addColorStop(1, '#fce7b2');
+        skyGrad.addColorStop(0, '#58add7');
+        skyGrad.addColorStop(0.42, '#9bd3e5');
+        skyGrad.addColorStop(0.76, '#d5e5d7');
+        skyGrad.addColorStop(1, '#f5d6a5');
       }
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
       // Sun / Sunset Glow
-      const sunX = isDusk ? 990 : 250;
-      const sunY = isDusk ? 430 : 145;
-      const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 210);
+      const sunX = isDusk ? 1000 : 245;
+      const sunY = isDusk ? 330 : 150;
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 300);
       if (isDusk) {
-        sunGlow.addColorStop(0, 'rgba(255, 226, 148, 0.92)');
-        sunGlow.addColorStop(0.35, 'rgba(255, 165, 96, 0.42)');
+        sunGlow.addColorStop(0, 'rgba(255, 230, 177, 0.88)');
+        sunGlow.addColorStop(0.36, 'rgba(255, 160, 123, 0.32)');
         sunGlow.addColorStop(1, 'rgba(255, 165, 96, 0)');
       } else {
-        sunGlow.addColorStop(0, 'rgba(255, 250, 210, 0.95)');
-        sunGlow.addColorStop(0.35, 'rgba(255, 232, 160, 0.38)');
+        sunGlow.addColorStop(0, 'rgba(255, 250, 218, 0.88)');
+        sunGlow.addColorStop(0.36, 'rgba(255, 235, 181, 0.32)');
         sunGlow.addColorStop(1, 'rgba(255, 232, 160, 0)');
       }
       ctx.fillStyle = sunGlow;
       ctx.beginPath();
-      ctx.arc(sunX, sunY, 210, 0, Math.PI * 2);
+      ctx.arc(sunX, sunY, 300, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = isDusk ? '#ffe094' : '#fff7d4';
       ctx.beginPath();
-      ctx.arc(sunX, sunY, isDusk ? 46 : 36, 0, Math.PI * 2);
+      ctx.arc(sunX, sunY, isDusk ? 38 : 32, 0, Math.PI * 2);
       ctx.fill();
 
       // Soft Drifting Clouds
@@ -260,83 +260,138 @@
         this._drawCloud(ctx, c.x, c.y, c.scale, isDusk ? 0.34 : c.alpha, isDusk ? '#ffd7c2' : '#ffffff');
       }
 
-      // Distant Mountain Range
-      ctx.fillStyle = isDusk ? '#4a5378' : '#7eb0c9';
+      // Faint alpine silhouettes, softened by distance haze
+      ctx.fillStyle = isDusk ? 'rgba(91, 103, 133, 0.46)' : 'rgba(118, 159, 177, 0.42)';
       ctx.beginPath();
-      ctx.moveTo(0, WORLD_H);
-      ctx.lineTo(0, 520);
-      ctx.lineTo(140, 445);
-      ctx.lineTo(290, 505);
-      ctx.lineTo(470, 420);
-      ctx.lineTo(660, 495);
-      ctx.lineTo(840, 410);
-      ctx.lineTo(1030, 485);
-      ctx.lineTo(1180, 435);
-      ctx.lineTo(WORLD_W, 475);
+      ctx.moveTo(0, 500);
+      ctx.lineTo(0, 410);
+      ctx.lineTo(125, 320);
+      ctx.lineTo(210, 400);
+      ctx.lineTo(355, 300);
+      ctx.lineTo(462, 408);
+      ctx.lineTo(610, 278);
+      ctx.lineTo(740, 403);
+      ctx.lineTo(900, 300);
+      ctx.lineTo(1035, 405);
+      ctx.lineTo(1160, 320);
+      ctx.lineTo(WORLD_W, 395);
+      ctx.lineTo(WORLD_W, 500);
       ctx.lineTo(WORLD_W, WORLD_H);
       ctx.closePath();
       ctx.fill();
 
-      // Midground Green / Twilight Hills
-      ctx.fillStyle = isDusk ? '#36545e' : '#589c78';
+      // Snow-lit faces add scale and depth to the far peaks.
+      ctx.fillStyle = isDusk ? 'rgba(224, 207, 204, 0.42)' : 'rgba(239, 248, 238, 0.62)';
       ctx.beginPath();
-      ctx.moveTo(0, WORLD_H);
-      ctx.lineTo(0, 585);
-      ctx.quadraticCurveTo(210, 525, 430, 578);
-      ctx.quadraticCurveTo(680, 620, 910, 555);
-      ctx.quadraticCurveTo(1100, 515, WORLD_W, 572);
-      ctx.lineTo(WORLD_W, WORLD_H);
+      ctx.moveTo(125, 320);
+      ctx.lineTo(174, 365);
+      ctx.lineTo(150, 353);
+      ctx.lineTo(130, 365);
+      ctx.lineTo(153, 344);
+      ctx.closePath();
+      ctx.moveTo(355, 300);
+      ctx.lineTo(412, 357);
+      ctx.lineTo(384, 343);
+      ctx.lineTo(366, 354);
+      ctx.lineTo(390, 329);
+      ctx.closePath();
+      ctx.moveTo(610, 278);
+      ctx.lineTo(680, 345);
+      ctx.lineTo(650, 330);
+      ctx.lineTo(626, 346);
+      ctx.lineTo(652, 316);
+      ctx.closePath();
+      ctx.moveTo(900, 300);
+      ctx.lineTo(960, 354);
+      ctx.lineTo(930, 340);
+      ctx.lineTo(914, 352);
+      ctx.lineTo(936, 326);
       ctx.closePath();
       ctx.fill();
 
-      // Shimmering Lake (Level 1) or Winding River (Level 2)
-      if (isDusk) {
-        const riverGrad = ctx.createLinearGradient(0, 595, WORLD_W, 720);
-        riverGrad.addColorStop(0, '#3e7ea3');
-        riverGrad.addColorStop(0.5, '#6899b5');
-        riverGrad.addColorStop(1, '#d89b6e');
-        ctx.fillStyle = riverGrad;
-        ctx.beginPath();
-        ctx.moveTo(0, 648);
-        ctx.bezierCurveTo(320, 610, 520, 685, 860, 632);
-        ctx.bezierCurveTo(1060, 600, 1180, 630, WORLD_W, 618);
-        ctx.lineTo(WORLD_W, WORLD_H);
-        ctx.lineTo(0, WORLD_H);
-        ctx.closePath();
-        ctx.fill();
-      } else {
-        const lakeGrad = ctx.createLinearGradient(320, 610, 960, 720);
-        lakeGrad.addColorStop(0, '#5ec2e6');
-        lakeGrad.addColorStop(1, '#3ca0cc');
-        ctx.fillStyle = lakeGrad;
-        ctx.beginPath();
-        ctx.ellipse(640, 678, 410, 54, 0, 0, Math.PI * 2);
-        ctx.fill();
+      // Low mist separates the distant ridges from the forested valley.
+      const haze = ctx.createLinearGradient(0, 370, 0, 555);
+      haze.addColorStop(0, 'rgba(229, 241, 231, 0)');
+      haze.addColorStop(0.58, isDusk ? 'rgba(242, 198, 173, 0.24)' : 'rgba(242, 249, 235, 0.38)');
+      haze.addColorStop(1, 'rgba(229, 241, 231, 0)');
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, 370, WORLD_W, 185);
 
-        // Subtle water shimmer lines
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 5; i++) {
-          const sx = 410 + i * 115 + Math.sin(time * 1.4 + i) * 12;
-          const sy = 668 + (i % 2) * 14;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(sx + 48, sy);
-          ctx.stroke();
-        }
+      // Rolling wooded foothills
+      ctx.fillStyle = isDusk ? '#557467' : '#739b78';
+      ctx.beginPath();
+      ctx.moveTo(0, 540);
+      ctx.quadraticCurveTo(125, 472, 280, 520);
+      ctx.quadraticCurveTo(465, 567, 620, 500);
+      ctx.quadraticCurveTo(790, 445, 955, 516);
+      ctx.quadraticCurveTo(1110, 567, WORLD_W, 485);
+      ctx.lineTo(WORLD_W, WORLD_H);
+      ctx.lineTo(0, WORLD_H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Near valley in deeper greens
+      ctx.fillStyle = isDusk ? '#344f48' : '#507c5d';
+      ctx.beginPath();
+      ctx.moveTo(0, 592);
+      ctx.quadraticCurveTo(205, 530, 405, 588);
+      ctx.quadraticCurveTo(630, 640, 827, 575);
+      ctx.quadraticCurveTo(1040, 510, WORLD_W, 572);
+      ctx.lineTo(WORLD_W, WORLD_H);
+      ctx.lineTo(0, WORLD_H);
+      ctx.closePath();
+      ctx.fill();
+
+      // A winding river catches the warm light as it crosses the valley.
+      const riverGrad = ctx.createLinearGradient(0, 500, WORLD_W, 700);
+      riverGrad.addColorStop(0, isDusk ? '#668e9a' : '#73b8c2');
+      riverGrad.addColorStop(0.5, isDusk ? '#86aeb0' : '#9bd0cd');
+      riverGrad.addColorStop(1, isDusk ? '#d5a28d' : '#d4d7b8');
+      ctx.fillStyle = riverGrad;
+      ctx.beginPath();
+      ctx.moveTo(595, 494);
+      ctx.bezierCurveTo(745, 520, 610, 561, 748, 582);
+      ctx.bezierCurveTo(895, 607, 780, 642, 920, 660);
+      ctx.bezierCurveTo(1050, 677, 1000, 699, 1095, 720);
+      ctx.lineTo(1280, 720);
+      ctx.bezierCurveTo(1180, 677, 1178, 659, 1035, 639);
+      ctx.bezierCurveTo(900, 620, 1015, 582, 775, 551);
+      ctx.bezierCurveTo(682, 537, 745, 516, 595, 494);
+      ctx.closePath();
+      ctx.fill();
+
+      // Broken highlights give the water a gently moving surface.
+      ctx.strokeStyle = 'rgba(246, 250, 224, 0.42)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const sx = 715 + i * 48 + Math.sin(time * 0.8 + i) * 9;
+        const sy = 551 + i * 16;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(sx + 18, sy - 3, sx + 36, sy + 1);
+        ctx.stroke();
       }
 
-      // Foreground Pine Forest Silhouettes (with gentle wind sway)
-      ctx.fillStyle = isDusk ? '#20383b' : '#2d6b4f';
-      const treePositions = [35, 72, 118, 165, 220, 265, 1020, 1075, 1125, 1175, 1225, 1260];
+      // Layered tree lines with individually swaying crowns.
+      const treePositions = [12, 54, 98, 145, 190, 235, 278, 324, 375, 431, 482, 535, 1035, 1082, 1128, 1172, 1218, 1265];
       for (let i = 0; i < treePositions.length; i++) {
         const tx = treePositions[i];
-        const th = 42 + (i % 3) * 14;
-        const sway = Math.sin(time * 1.8 + i) * 2.5;
+        const depth = i < 6 || i > 11 ? 1 : 0.72;
+        const th = (48 + (i % 4) * 12) * depth;
+        const sway = Math.sin(time * 1.15 + i * 0.9) * (1.5 + depth);
+        ctx.fillStyle = i % 2 === 0
+          ? (isDusk ? '#29463f' : '#315f49')
+          : (isDusk ? '#38584b' : '#3b704e');
         ctx.beginPath();
-        ctx.moveTo(tx + sway, WORLD_H - th);
-        ctx.lineTo(tx - 16, WORLD_H);
-        ctx.lineTo(tx + 16, WORLD_H);
+        ctx.moveTo(tx + sway, 720 - th);
+        ctx.lineTo(tx - 19 * depth, 720);
+        ctx.lineTo(tx + 20 * depth, 720);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(tx + sway, 720 - th);
+        ctx.lineTo(tx - 13 * depth, 720 - th * 0.42);
+        ctx.lineTo(tx + 13 * depth, 720 - th * 0.42);
         ctx.closePath();
         ctx.fill();
       }
@@ -347,7 +402,13 @@
       ctx.translate(x, y);
       ctx.scale(scale, scale);
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
+      ctx.shadowColor = 'rgba(49, 77, 89, 0.16)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 5;
+      const cloudFill = ctx.createLinearGradient(0, -26, 0, 35);
+      cloudFill.addColorStop(0, color);
+      cloudFill.addColorStop(1, color === '#ffffff' ? '#eaf2ef' : '#e8b8ad');
+      ctx.fillStyle = cloudFill;
       ctx.beginPath();
       ctx.arc(0, 0, 28, 0, Math.PI * 2);
       ctx.arc(28, -8, 34, 0, Math.PI * 2);
@@ -776,11 +837,11 @@
       // Draw birds (followers first, leader on top)
       for (const bird of flock.birds) {
         if (!bird.active || bird.isLeader) continue;
-        this._drawBird(ctx, bird.x, bird.y, bird.angle, bird.wingPhase, bird.scale, false, bird.stamina, bird.hitFlash);
+        this._drawBird(ctx, bird.x, bird.y, bird.angle, bird.wingPhase, bird.scale, false, bird.stamina, bird.hitFlash, bird.id);
       }
       const leader = flock.leader;
       if (leader && leader.active) {
-        this._drawBird(ctx, leader.x, leader.y, leader.angle, leader.wingPhase, leader.scale, true, leader.stamina, leader.hitFlash);
+        this._drawBird(ctx, leader.x, leader.y, leader.angle, leader.wingPhase, leader.scale, true, leader.stamina, leader.hitFlash, leader.id);
       }
 
       // Draw stray feathers
@@ -797,62 +858,131 @@
       }
     }
 
-    _drawBird(ctx, x, y, angle, wingPhase, scale, isLeader, stamina, hitFlash) {
+    _drawBird(ctx, x, y, angle, wingPhase, scale, isLeader, stamina, hitFlash, variation = 0) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
       ctx.scale(scale, scale);
 
+      const plumage = [
+        { body: '#dce7dc', wing: '#263f4c', feather: '#7fa38f', crown: '#8b573b', beak: '#d99448' },
+        { body: '#e8d1a6', wing: '#73594b', feather: '#b9865c', crown: '#eee1c3', beak: '#bd7045' },
+        { body: '#c9d8d1', wing: '#354f55', feather: '#819990', crown: '#bb7548', beak: '#dba351' },
+        { body: '#d9c8a9', wing: '#3e5361', feather: '#718797', crown: '#b28b52', beak: '#c77a46' },
+        { body: '#e6d9c4', wing: '#53664f', feather: '#9eaa78', crown: '#a65e43', beak: '#d7a353' },
+        { body: '#d2ded7', wing: '#455d70', feather: '#859ab1', crown: '#bd7950', beak: '#d59a4c' },
+        { body: '#e2c7a6', wing: '#634f4d', feather: '#aa7864', crown: '#e1b45e', beak: '#c87943' },
+        { body: '#d8e2d8', wing: '#3a514d', feather: '#829d80', crown: '#a76448', beak: '#d39a50' },
+        { body: '#e8d7b6', wing: '#4d6170', feather: '#8497a4', crown: '#b36d45', beak: '#d4954d' }
+      ][variation % 9];
+
       if (isLeader) {
-        ctx.fillStyle = 'rgba(255, 224, 125, 0.22)';
+        ctx.fillStyle = 'rgba(255, 226, 155, 0.2)';
         ctx.beginPath();
-        ctx.arc(0, 0, 20, 0, Math.PI * 2);
+        ctx.ellipse(-1, 0, 19, 13, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
       const flap = Math.sin(wingPhase);
-      const wingSpan = 14;
-      const wingSweep = flap * 10;
+      const bodyColor = hitFlash > 0.25 ? '#e17d69' : (isLeader ? '#f0dfb8' : plumage.body);
+      const wingColor = hitFlash > 0.25 ? '#a64c43' : (isLeader ? '#9a653e' : plumage.wing);
 
-      // Body color (flash crimson briefly when inside hazard)
-      const bodyColor = hitFlash > 0.25 ? '#e85d5d' : (isLeader ? '#fff7df' : '#f4f8fc');
-      const wingColor = hitFlash > 0.25 ? '#b93535' : (isLeader ? '#e59d38' : '#335978');
-
-      // Left & Right Animated Wings
-      ctx.fillStyle = wingColor;
+      // Fan-shaped tail feathers and the far wing sit behind the body.
+      ctx.fillStyle = hitFlash > 0.25 ? '#a64c43' : plumage.feather;
       ctx.beginPath();
-      ctx.moveTo(3, -1);
-      ctx.quadraticCurveTo(-4, -wingSpan + wingSweep, -11, -wingSpan * 0.85 + wingSweep);
-      ctx.quadraticCurveTo(-6, -3, -5, -1);
+      ctx.moveTo(-7, -1);
+      ctx.quadraticCurveTo(-18, -8, -24, -10);
+      ctx.quadraticCurveTo(-21, -3, -11, 0);
+      ctx.quadraticCurveTo(-21, 3, -24, 10);
+      ctx.quadraticCurveTo(-17, 7, -7, 1);
       ctx.closePath();
       ctx.fill();
 
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(-2, 0);
+        ctx.scale(1, side);
+        ctx.rotate(0.12 + flap * 0.42);
+        ctx.fillStyle = wingColor;
+        ctx.beginPath();
+        ctx.moveTo(1, -1);
+        ctx.quadraticCurveTo(-3, -8, -15, -23);
+        ctx.quadraticCurveTo(-16, -14, -13, -9);
+        ctx.lineTo(-20, -16);
+        ctx.quadraticCurveTo(-18, -8, -12, -5);
+        ctx.lineTo(-18, -10);
+        ctx.quadraticCurveTo(-15, -3, -7, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = hitFlash > 0.25 ? '#d28673' : plumage.feather;
+        ctx.lineWidth = 0.8;
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.moveTo(-4, -3);
+        ctx.quadraticCurveTo(-10, -10, -15, -20);
+        ctx.moveTo(-8, -3);
+        ctx.lineTo(-17, -12);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Rounded torso, chest wash, and tucked shoulder.
+      const bodyGrad = ctx.createLinearGradient(-7, -6, 8, 5);
+      bodyGrad.addColorStop(0, isLeader ? '#fff0d3' : '#f3ead6');
+      bodyGrad.addColorStop(0.42, bodyColor);
+      bodyGrad.addColorStop(1, hitFlash > 0.25 ? '#b9554b' : plumage.feather);
+      ctx.fillStyle = bodyGrad;
       ctx.beginPath();
-      ctx.moveTo(3, 1);
-      ctx.quadraticCurveTo(-4, wingSpan - wingSweep, -11, wingSpan * 0.85 - wingSweep);
-      ctx.quadraticCurveTo(-6, 3, -5, 1);
+      ctx.moveTo(10, -1);
+      ctx.quadraticCurveTo(7, -6, 0, -5);
+      ctx.quadraticCurveTo(-7, -5, -12, -1);
+      ctx.quadraticCurveTo(-8, 2, -3, 4);
+      ctx.quadraticCurveTo(4, 6, 10, 1);
       ctx.closePath();
       ctx.fill();
 
-      // Aerodynamic Body & Tail
-      ctx.fillStyle = bodyColor;
+      ctx.fillStyle = hitFlash > 0.25 ? '#c06454' : plumage.crown;
       ctx.beginPath();
-      ctx.moveTo(11, 0);
-      ctx.quadraticCurveTo(3, -4.5, -8, -2);
-      ctx.lineTo(-13, -4);
-      ctx.lineTo(-10, 0);
-      ctx.lineTo(-13, 4);
-      ctx.lineTo(-8, 2);
-      ctx.quadraticCurveTo(3, 4.5, 11, 0);
-      ctx.closePath();
+      ctx.ellipse(6, -3.1, 4.2, 3.5, -0.3, Math.PI, Math.PI * 2);
       ctx.fill();
 
-      // Beak
-      ctx.fillStyle = '#f0a52b';
+      // Near wing feathers overlap the back for a layered silhouette.
+      ctx.save();
+      ctx.translate(-2, 0);
+      ctx.rotate(-0.2 - flap * 0.42);
+      ctx.fillStyle = hitFlash > 0.25 ? '#a64c43' : plumage.feather;
       ctx.beginPath();
-      ctx.moveTo(10, -1.5);
-      ctx.lineTo(15, 0);
-      ctx.lineTo(10, 1.5);
+      ctx.moveTo(2, 0);
+      ctx.quadraticCurveTo(-3, -5, -12, -18);
+      ctx.quadraticCurveTo(-13, -11, -10, -7);
+      ctx.lineTo(-17, -12);
+      ctx.quadraticCurveTo(-14, -5, -6, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 244, 218, 0.45)';
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(-3, -2);
+      ctx.lineTo(-12, -15);
+      ctx.moveTo(-6, -2);
+      ctx.lineTo(-14, -9);
+      ctx.stroke();
+      ctx.restore();
+
+      // Eye and tapered bill finish the natural side profile.
+      ctx.fillStyle = '#f7f1df';
+      ctx.beginPath();
+      ctx.arc(8.1, -2.6, 1.65, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1c2b31';
+      ctx.beginPath();
+      ctx.arc(8.55, -2.55, 0.75, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = plumage.beak;
+      ctx.beginPath();
+      ctx.moveTo(10, -2);
+      ctx.quadraticCurveTo(14, -1, 17, 0);
+      ctx.quadraticCurveTo(14, 1, 10, 0.5);
       ctx.closePath();
       ctx.fill();
 
